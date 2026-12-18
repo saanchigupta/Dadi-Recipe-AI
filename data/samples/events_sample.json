@@ -1,0 +1,329 @@
+{
+  "schema_version": "1.0",
+  "video_id": "gajar_ka_halwa",
+  "llm_model": null,
+  "asr_model": "small",
+  "created_at": null,
+  "source": null,
+  "video_duration_s": null,
+  "type_counts": {
+    "add_ingredient": 3,
+    "heat": 1,
+    "action": 1,
+    "timing": 1,
+    "doneness_cue": 1,
+    "tip": 1
+  },
+  "needs_review_count": 2,
+  "event_count": 8,
+  "events": [
+    {
+      "id": "evt_0001",
+      "type": "add_ingredient",
+      "ingredient": "ghee",
+      "quantity": {
+        "status": "stated",
+        "phrase": "do chammad",
+        "number": 2.0,
+        "unit": "spoon",
+        "range_unit": "ml",
+        "min": 10.0,
+        "max": 30.0,
+        "beginner": "10 to 30 ml (about 2 to 6 tsp)",
+        "from_lexicon": true
+      },
+      "action": "add",
+      "heat": null,
+      "duration": null,
+      "cue": null,
+      "cue_english": null,
+      "tip_original": null,
+      "tip_english": null,
+      "evidence": {
+        "segment_ids": [
+          "seg_0012"
+        ],
+        "start": 46.9,
+        "end": 49.8,
+        "text": "do chammad desi gee daalo",
+        "text_roman": "do chammad desi gee daalo",
+        "evidence_words": null,
+        "asr_status": "ok",
+        "min_word_prob": 0.82
+      },
+      "review": {
+        "needs_review": false,
+        "reasons": [],
+        "sources": []
+      },
+      "found_by": [],
+      "confidence": null
+    },
+    {
+      "id": "evt_0002",
+      "type": "add_ingredient",
+      "ingredient": "sugar",
+      "quantity": {
+        "status": "vague",
+        "phrase": "thoda saa",
+        "number": null,
+        "unit": null,
+        "range_unit": null,
+        "min": null,
+        "max": null,
+        "beginner": "a small amount",
+        "from_lexicon": true
+      },
+      "action": "add",
+      "heat": null,
+      "duration": null,
+      "cue": null,
+      "cue_english": null,
+      "tip_original": null,
+      "tip_english": null,
+      "evidence": {
+        "segment_ids": [
+          "seg_0015"
+        ],
+        "start": 55.0,
+        "end": 58.2,
+        "text": "thoda saa cheeni daalo",
+        "text_roman": "thoda saa cheeni daalo",
+        "evidence_words": null,
+        "asr_status": "ok",
+        "min_word_prob": 0.82
+      },
+      "review": {
+        "needs_review": true,
+        "reasons": [
+          "vague amount: ask Dadi"
+        ],
+        "sources": [
+          "lexicon"
+        ]
+      },
+      "found_by": [],
+      "confidence": null
+    },
+    {
+      "id": "evt_0003",
+      "type": "add_ingredient",
+      "ingredient": "salt",
+      "quantity": {
+        "status": "not_stated",
+        "phrase": null,
+        "number": null,
+        "unit": null,
+        "range_unit": null,
+        "min": null,
+        "max": null,
+        "beginner": null,
+        "from_lexicon": false
+      },
+      "action": "add",
+      "heat": null,
+      "duration": null,
+      "cue": null,
+      "cue_english": null,
+      "tip_original": null,
+      "tip_english": null,
+      "evidence": {
+        "segment_ids": [
+          "seg_0016"
+        ],
+        "start": 58.2,
+        "end": 60.0,
+        "text": "namak daalo",
+        "text_roman": "namak daalo",
+        "evidence_words": null,
+        "asr_status": "ok",
+        "min_word_prob": 0.82
+      },
+      "review": {
+        "needs_review": true,
+        "reasons": [
+          "quantity not stated"
+        ],
+        "sources": [
+          "rules"
+        ]
+      },
+      "found_by": [],
+      "confidence": null
+    },
+    {
+      "id": "evt_0004",
+      "type": "heat",
+      "ingredient": null,
+      "quantity": null,
+      "action": null,
+      "heat": {
+        "level": "low",
+        "temperature_c": null,
+        "phrase": "dheemi aanch par"
+      },
+      "duration": null,
+      "cue": null,
+      "cue_english": null,
+      "tip_original": null,
+      "tip_english": null,
+      "evidence": {
+        "segment_ids": [
+          "seg_0017"
+        ],
+        "start": 60.0,
+        "end": 63.5,
+        "text": "dheemi aanch par bhuno",
+        "text_roman": "dheemi aanch par bhuno",
+        "evidence_words": null,
+        "asr_status": "ok",
+        "min_word_prob": 0.82
+      },
+      "review": {
+        "needs_review": false,
+        "reasons": [],
+        "sources": []
+      },
+      "found_by": [],
+      "confidence": null
+    },
+    {
+      "id": "evt_0005",
+      "type": "action",
+      "ingredient": null,
+      "quantity": null,
+      "action": "roast",
+      "heat": null,
+      "duration": null,
+      "cue": null,
+      "cue_english": null,
+      "tip_original": null,
+      "tip_english": null,
+      "evidence": {
+        "segment_ids": [
+          "seg_0017"
+        ],
+        "start": 60.0,
+        "end": 63.5,
+        "text": "dheemi aanch par bhuno",
+        "text_roman": "dheemi aanch par bhuno",
+        "evidence_words": null,
+        "asr_status": "ok",
+        "min_word_prob": 0.82
+      },
+      "review": {
+        "needs_review": false,
+        "reasons": [],
+        "sources": []
+      },
+      "found_by": [],
+      "confidence": null
+    },
+    {
+      "id": "evt_0006",
+      "type": "timing",
+      "ingredient": null,
+      "quantity": null,
+      "action": null,
+      "heat": null,
+      "duration": {
+        "phrase": "15 minute",
+        "min_minutes": 15.0,
+        "max_minutes": 15.0,
+        "until_cue": false
+      },
+      "cue": null,
+      "cue_english": null,
+      "tip_original": null,
+      "tip_english": null,
+      "evidence": {
+        "segment_ids": [
+          "seg_0018"
+        ],
+        "start": 63.5,
+        "end": 66.0,
+        "text": "15 minute tak pakaao",
+        "text_roman": "15 minute tak pakaao",
+        "evidence_words": null,
+        "asr_status": "ok",
+        "min_word_prob": 0.82
+      },
+      "review": {
+        "needs_review": false,
+        "reasons": [],
+        "sources": []
+      },
+      "found_by": [],
+      "confidence": null
+    },
+    {
+      "id": "evt_0007",
+      "type": "doneness_cue",
+      "ingredient": null,
+      "quantity": null,
+      "action": null,
+      "heat": null,
+      "duration": {
+        "phrase": "jab tak ghee chhod de",
+        "min_minutes": null,
+        "max_minutes": null,
+        "until_cue": true
+      },
+      "cue": "jab tak ghee chhod de",
+      "cue_english": "until the ghee separates at the sides",
+      "tip_original": null,
+      "tip_english": null,
+      "evidence": {
+        "segment_ids": [
+          "seg_0019"
+        ],
+        "start": 66.0,
+        "end": 69.4,
+        "text": "jab tak ghee chhod de",
+        "text_roman": "jab tak ghee chhod de",
+        "evidence_words": null,
+        "asr_status": "ok",
+        "min_word_prob": 0.82
+      },
+      "review": {
+        "needs_review": false,
+        "reasons": [],
+        "sources": []
+      },
+      "found_by": [],
+      "confidence": null
+    },
+    {
+      "id": "evt_0008",
+      "type": "tip",
+      "ingredient": null,
+      "quantity": null,
+      "action": null,
+      "heat": null,
+      "duration": null,
+      "cue": null,
+      "cue_english": null,
+      "tip_original": "chalaate raho warna neeche lag jaayega",
+      "tip_english": "Keep stirring, otherwise it will stick to the bottom.",
+      "evidence": {
+        "segment_ids": [
+          "seg_0020"
+        ],
+        "start": 69.4,
+        "end": 73.0,
+        "text": "chalaate raho warna neeche lag jaayega",
+        "text_roman": "chalaate raho warna neeche lag jaayega",
+        "evidence_words": null,
+        "asr_status": "ok",
+        "min_word_prob": 0.82
+      },
+      "review": {
+        "needs_review": false,
+        "reasons": [],
+        "sources": []
+      },
+      "found_by": [],
+      "confidence": null
+    }
+  ]
+}

@@ -1,0 +1,24 @@
+# Environment variables
+.env
+
+# Python environments
+venv/
+venv312/
+.venv/
+
+# Python cache
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Generated outputs and caches
+output/
+*.log
+
+# Local input videos
+data/videos/
+
+# Editor and OS files
+.vscode/
+.DS_Store
+Thumbs.db
