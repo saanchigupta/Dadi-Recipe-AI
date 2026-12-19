@@ -37,9 +37,9 @@ from pathlib import Path
 
 from app.audio.hinglish import to_roman
 from app.events.from_lexicon import (
-    ADDING_ACTIONS, COOKING_ACTIONS, PREP_ACTIONS,
-    is_not_an_addition, make_evidence, make_review, parse_durations,
-    quantity_from_task4, rule_events_for_segment,
+    ADDING_ACTIONS, COOKING_ACTIONS, MOISTURE_CUE_ENGLISH, PREP_ACTIONS,
+    detect_moisture_cue, is_not_an_addition, make_evidence, make_review,
+    parse_durations, quantity_from_task4, rule_events_for_segment,
 )
 from app.lexicon.lexicon import load_lexicon
 from app.lexicon.normalize import _find, build_matchers, spelling_key
@@ -55,7 +55,7 @@ def parse_duration(text_roman: str, numbers: dict):
     durations = parse_durations(text_roman, numbers)
     return durations[0] if durations else None
 
-PROMPT_VERSION = "5.3-v3"      # change this when the prompt changes: old cache entries are then ignored
+PROMPT_VERSION = "5.3-v4"      # change this when the prompt changes: old cache entries are then ignored
 EVIDENCE_MIN_OVERLAP = 0.6     # at least 60% of the LLM's evidence words must be in the line
 LLM_ONLY_REASON = "found only by the LLM, not confirmed by lexicon rules"
 TURN_OFF_WORDS = {"turn off", "switch off", "off", "turn off gas", "turn off heat", "stop heat"}
@@ -65,13 +65,13 @@ The speaker is a grandmother (Dadi) cooking at home. The transcript may contain 
 
 Event types:
 - add_ingredient: an ingredient is put into the pan or dish in this line.
-  NOT an addition: washing/peeling/cutting it (that is "action"), cooking IN it ("ghee mein"),
-  "bache hue ghee" (remaining ghee), or just naming the dish.
+  NOT an addition: washing/peeling/cutting it (that is "action"), cooking IN it ("tel mein", "ghee mein"),
+  "bache hue tel/ghee" (remaining fat), or just naming the dish.
 - action: a cooking or preparation step. Use a short English verb: wash, peel, grate, chop,
   stir, roast, fry, boil, cook, mix, cover, garnish, cool, soak, heat.
 - heat: flame level. dheemi/dhimi aanch = low, madhyam aanch = medium, tez aanch = high, gas band = off.
 - timing: how long THIS step takes, e.g. "15 minute tak". Not total recipe time in an introduction.
-- doneness_cue: a sign that the step is done, e.g. "jab tak ghee chhod de", "gaadha ho jaaye".
+- doneness_cue: a sign that the step is done, e.g. "jab tak tel chhod de", "gaadha ho jaaye".
 - tip: advice or a reason, e.g. "warna neeche lag jaayega" (otherwise it will stick to the bottom),
   "isse swaad achha aata hai" (this makes it tasty), "ghabraana nahin" (don't worry).
 
@@ -84,25 +84,27 @@ Rules:
    A duration (minute/minut/ment/lent/second/hour/day) is timing, NEVER an ingredient amount.
 4. Introductions, promises like "sirf 10 minute mein", greetings, "like/subscribe", talk about the
    video, and chatter: return {"events": []}.
-5. ingredient: plain English name (carrot, ghee, milk, sugar, cardamom, khoya, cashew, almond,
-   raisin, dry fruits, ...). Only if it is spoken in the current line.
+5. ingredient: plain English name (onion, tomato, cumin, turmeric, potato, ghee, milk, sugar,
+   cardamom, cashew, almond, ...). Only if it is spoken in the current line.
 6. When unsure, return fewer events. An empty list is a good answer.
 
 Examples:
-Line: "namaste doston, aaj sirf 10 minute mein gaajar kaa halva banaaenge"
+Line: "namaste doston, aaj sirf 10 minute mein lajawab sabzi banaaenge"
 {"events": []}
 
-Line: "aadha kilo gaajar dhokar chheel lenge"
+Line: "aadha kilo aaloo dhokar chheel lenge aur baareek kaat lenge"
 {"events": [
- {"type": "action", "action": "wash", "ingredient": "carrot", "quantity_phrase": "aadha kilo", "evidence_words": "aadha kilo gaajar dhokar"},
- {"type": "action", "action": "peel", "ingredient": "carrot", "evidence_words": "chheel lenge"}]}
+ {"type": "action", "action": "wash", "ingredient": "potato", "quantity_phrase": "aadha kilo", "evidence_words": "aadha kilo aaloo dhokar"},
+ {"type": "action", "action": "peel", "ingredient": "potato", "evidence_words": "chheel lenge"},
+ {"type": "action", "action": "chop", "ingredient": "potato", "evidence_words": "baareek kaat lenge"}]}
 
-Line: "do chammach ghee daalo aur dheemi aanch par 10 minute bhuno, warna jal jaayega"
+Line: "do chammach tel daalo aur dheemi aanch par jeera 2 minute bhuno, warna jal jaayega"
 {"events": [
- {"type": "add_ingredient", "ingredient": "ghee", "quantity_phrase": "do chammach", "action": "add", "evidence_words": "do chammach ghee daalo"},
+ {"type": "add_ingredient", "ingredient": "oil", "quantity_phrase": "do chammach", "action": "add", "evidence_words": "do chammach tel daalo"},
  {"type": "heat", "heat_level": "low", "evidence_words": "dheemi aanch par"},
- {"type": "action", "action": "roast", "evidence_words": "bhuno"},
- {"type": "timing", "duration_phrase": "10 minute", "evidence_words": "10 minute bhuno"},
+ {"type": "add_ingredient", "ingredient": "cumin", "quantity_phrase": null, "action": "add", "evidence_words": "jeera"},
+ {"type": "action", "action": "roast", "ingredient": "cumin", "evidence_words": "jeera 2 minute bhuno"},
+ {"type": "timing", "duration_phrase": "2 minute", "evidence_words": "2 minute bhuno"},
  {"type": "tip", "tip_english": "Otherwise it will burn.", "evidence_words": "warna jal jaayega"}]}
 
 Line: "bache hue ghee mein kaaju baadaam bhoon lo"
@@ -275,13 +277,18 @@ def convert_llm_event(le: dict, seg: dict, lex: dict, matchers: dict, line_token
                     [f"amount '{phrase}' occurs in the line but Task 4 did not normalize it: please review"])
         return {"status": "not_stated"}, [f"LLM amount '{phrase}' is not in the line: removed"]
 
+    line_roman = seg.get("text_roman", "")
+    has_moisture_cue = detect_moisture_cue(line_roman or seg.get("text", "")) is not None
+
     fields = {}
     if etype == "add_ingredient":
         if not ingredient:
             return None, "add_ingredient without a spoken ingredient"
         term = term_by_ingredient.get(ingredient)
-        if term and is_not_an_addition(term, seg.get("text_roman", "")):
+        if term and is_not_an_addition(term, line_roman):
             return None, f"rules: '{term['heard']}' is not being added here (in / remaining)"
+        if ingredient == "water" and has_moisture_cue and not (seg_actions & ADDING_ACTIONS):
+            return None, "rules: 'water' here refers to moisture evaporating, not an addition"
         if (seg_actions & PREP_ACTIONS) and not (seg_actions & ADDING_ACTIONS):
             return None, "rules: this is a preparation line, not an addition"
         quantity, notes = build_quantity()
@@ -298,20 +305,22 @@ def convert_llm_event(le: dict, seg: dict, lex: dict, matchers: dict, line_token
         if not action:
             return None, "action without a verb"
         fields = {"action": action}
-        if ingredient:
+        if ingredient and not (action == "cook" and ingredient == "water" and has_moisture_cue):
             fields["ingredient"] = ingredient
             if le.get("quantity_phrase"):
                 quantity, notes = build_quantity()
                 if quantity["status"] != "not_stated":
                     fields["quantity"] = quantity
                 extra_reasons += [n for n in notes if n != "quantity not stated"]
+        elif ingredient == "water" and action == "cook" and has_moisture_cue:
+            items = [item for item in items if item.get("name") != "water"]
 
     elif etype == "heat":
         level = le.get("heat_level") or "unknown"
         heat = {"level": level, "phrase": evidence_words}
         temp = le.get("temperature_c")
         if temp is not None:
-            if str(int(temp)) in re.findall(r"\d+", seg.get("text_roman", "")):
+            if str(int(temp)) in re.findall(r"\d+", line_roman):
                 heat["temperature_c"] = temp
             else:
                 extra_reasons.append(f"LLM temperature {temp} is not in the line: removed")
@@ -333,9 +342,13 @@ def convert_llm_event(le: dict, seg: dict, lex: dict, matchers: dict, line_token
         if overlap(phrase, line_tokens) < EVIDENCE_MIN_OVERLAP:
             return None, f"cue '{phrase}' is not in the line"
         cue_terms = [t for t in terms if t["type"] == "doneness_cue"]
-        english = lex["cooking"]["doneness_cues"][cue_terms[0]["name"]]["english"] if cue_terms else None
         if cue_terms:
+            english = lex["cooking"]["doneness_cues"][cue_terms[0]["name"]]["english"]
             items.append(cue_terms[0])
+        elif detect_moisture_cue(phrase) or has_moisture_cue:
+            english = MOISTURE_CUE_ENGLISH
+        else:
+            english = None
         fields = {"cue": phrase, "cue_english": english, "duration": {"phrase": phrase, "until_cue": True}}
 
     elif etype == "tip":
@@ -504,6 +517,21 @@ def extract_llm_events(transcript: dict, video_id: str, run_dir: Path, model: st
     return events_file, report, stats
 
 
+def build_llm_summary(events_file: EventsFile, stats: dict) -> list[str]:
+    counts = {}
+    for e in events_file.events:
+        tag = "+".join(e.found_by)
+        counts[tag] = counts.get(tag, 0) + 1
+    return [
+        f"Lines: {stats['sent']} sent to LLM, {stats['cached']} from cache, "
+        f"{stats['skipped']} skipped (suspicious), {stats['failed']} failed",
+        f"LLM time: {stats['seconds']:.0f} s",
+        f"LLM events: {stats['llm_raw']} proposed, {stats['llm_kept']} kept, {stats['llm_dropped']} dropped by grounding",
+        f"Final events: {events_file.event_count} (" + ", ".join(f"{k}: {v}" for k, v in sorted(counts.items())) + ")",
+        f"Needs review: {sum(1 for e in events_file.events if e.review.needs_review)}",
+    ]
+
+
 def main():
     parser = argparse.ArgumentParser(description="Task 5.3: LLM cooking events, grounded and merged with rule events")
     parser.add_argument("video_id", help="Folder name inside output/, e.g. gajar_ka_halwa")
@@ -530,18 +558,7 @@ def main():
 
     out = run_dir / "events_llm.json"
     out.write_text(events_file.model_dump_json(indent=2), encoding="utf-8")
-    counts = {}
-    for e in events_file.events:
-        tag = "+".join(e.found_by)
-        counts[tag] = counts.get(tag, 0) + 1
-    summary = [
-        f"Lines: {stats['sent']} sent to LLM, {stats['cached']} from cache, "
-        f"{stats['skipped']} skipped (suspicious), {stats['failed']} failed",
-        f"LLM time: {stats['seconds']:.0f} s",
-        f"LLM events: {stats['llm_raw']} proposed, {stats['llm_kept']} kept, {stats['llm_dropped']} dropped by grounding",
-        f"Final events: {events_file.event_count} (" + ", ".join(f"{k}: {v}" for k, v in sorted(counts.items())) + ")",
-        f"Needs review: {sum(1 for e in events_file.events if e.review.needs_review)}",
-    ]
+    summary = build_llm_summary(events_file, stats)
     report_path = run_dir / "events_llm_report.txt"
     report_path.write_text("\n".join(summary + [""] + report), encoding="utf-8")
 
