@@ -9,7 +9,11 @@ from pathlib import Path
 
 from pydantic import BaseModel, Field
 
-from app.events.from_lexicon import PREP_ACTIONS
+from app.events.from_lexicon import (
+    MOISTURE_CUE_ENGLISH,
+    PREP_ACTIONS,
+    detect_moisture_cue,
+)
 from app.lexicon.lexicon import load_lexicon
 from app.schemas.events import EventsFile
 from app.schemas.questions import QuestionsFile
@@ -19,7 +23,7 @@ from app.schemas.recipe import Recipe, RecipeIngredient, RecipeStep, RecipeTip
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_OUTPUT_DIR = PROJECT_ROOT / "output"
 
-PROMPT_VERSION = "8-v5"
+PROMPT_VERSION = "8-v6"
 CONTINUE_GAP_S = 8.0
 
 CONTINUING_TYPES = {"timing", "doneness_cue", "tip", "heat"}
@@ -44,8 +48,8 @@ def amount_text(q) -> str:
     if q.status == "not_stated":
         return "not stated"
 
-    if q.beginner and q.phrase and q.phrase not in q.beginner:
-        return f"{q.phrase} = {q.beginner}"
+    if q.beginner and q.phrase and q.phrase.lower() not in q.beginner.lower():
+        return f"{q.phrase} ({q.beginner})"
 
     return q.beginner or q.phrase
 
@@ -76,6 +80,9 @@ def build_ingredients(events: list, lex: dict) -> list:
 
     for e in events:
         if not e.ingredient:
+            continue
+        # Moisture-reduction references ("paani khushk ho jaane tak") are not added ingredients.
+        if e.type == "action" and e.action == "cook" and e.ingredient == "water":
             continue
 
         item = found.setdefault(
@@ -156,16 +163,16 @@ def only_continues(group: list) -> bool:
 
 def group_steps(events: list) -> list:
     by_segment = []
+    group_seg_sets = []
 
     for e in events:
-        if (
-            by_segment
-            and by_segment[-1][0].evidence.segment_ids
-            == e.evidence.segment_ids
-        ):
+        seg_set = set(e.evidence.segment_ids)
+        if by_segment and (group_seg_sets[-1] & seg_set):
             by_segment[-1].append(e)
+            group_seg_sets[-1] |= seg_set
         else:
             by_segment.append([e])
+            group_seg_sets.append(set(seg_set))
 
     steps = []
 
@@ -197,7 +204,12 @@ def step_facts(group: list) -> dict:
     }
 
     for e in group:
-        if e.ingredient and e.ingredient not in facts["ingredients"]:
+        is_cook_water = (
+            e.type == "action"
+            and e.action == "cook"
+            and (e.ingredient or "").strip().lower() == "water"
+        )
+        if e.ingredient and not is_cook_water and e.ingredient not in facts["ingredients"]:
             facts["ingredients"].append(e.ingredient)
 
         if e.type == "add_ingredient":
@@ -266,26 +278,16 @@ def step_facts(group: list) -> dict:
             )
 
     # Recover an explicit moisture-reduction cue from the speaker's evidence
-    # when event extraction captured the cooking action but missed the cue.
-    # This is language-pattern based and applies to any recipe/video; it is
-    # not tied to a particular ingredient or dish.
+    # if an older events.json missed it during extraction.
     if facts["cue"] is None:
         evidence_text = " ".join(
             (e.evidence.text_roman or e.evidence.text or "")
             for e in group
-        ).lower()
-        # Accept common ASR/transliteration variants and natural word order:
-        # e.g. "paani ... khushk ho jaane tak", "water ... evaporates".
-        moisture_pattern = re.search(
-            r"(?:paani|pani|water|moisture|liquid).{0,120}"
-            r"(?:khushk|khooshk|khooshag|khushag|khushak|"
-            r"sookh|sukh|sukhk|dry|evaporat).{0,50}"
-            r"(?:(?:ho|hoke)\s*)?(?:jaane|jane|jae|jaaye|tak|until)",
-            evidence_text,
         )
-        if moisture_pattern:
-            facts["cue"] = "until the excess moisture has evaporated"
-            facts["cue_original"] = moisture_pattern.group(0).strip()
+        moisture_phrase = detect_moisture_cue(evidence_text)
+        if moisture_phrase:
+            facts["cue"] = MOISTURE_CUE_ENGLISH
+            facts["cue_original"] = moisture_phrase
 
     return facts
 
@@ -356,19 +358,20 @@ class LLMStepText(BaseModel):
     )
 
 
-SYSTEM_PROMPT = """You write ONE step of a home recipe for a beginner cook, in simple English.
-You get FACTS (already checked) and Dadi's original words.
+SYSTEM_PROMPT = """You write ONE step of a home recipe for a beginner cook, in clear natural English.
+You get FACTS (already checked) and Dadi's original words (for context only).
 
 Rules:
 - Use ONLY the facts.
 - Do not add ingredients, amounts, times, temperatures or tools.
-- Write amounts exactly as given in the facts.
-- If an amount is "not stated", do not write an amount.
+- Write amounts naturally as given in the facts (do not copy '=' signs or labels like 'amount').
+- If an amount is "not stated", do not invent or write an amount.
 - Include EVERY fact: ingredients, actions, flame, time and doneness sign.
+- Do not copy raw Hinglish sentences from Dadi's words into the English instruction or title.
 - Do not invent a doneness cue or add an "until" condition unless it is present in FACTS.
 - If an action is to cook the mixture, do not describe water as a separate item to cook.
 - Keep it to 1 or 2 short sentences.
-- Title: 2 to 5 words.
+- Title: 2 to 5 words in plain English.
 """
 
 
@@ -376,7 +379,7 @@ def facts_prompt(facts: dict, dadi_words: list) -> str:
     lines = ["FACTS:"]
 
     for name, amount in facts["adds"]:
-        lines.append(f"- add {name}: amount {amount}")
+        lines.append(f"- add {name}: {amount}")
 
     for action in facts["actions"]:
         lines.append(f"- action: {action}")
@@ -398,36 +401,95 @@ def facts_prompt(facts: dict, dadi_words: list) -> str:
 
 
 CUE_WORDS = [
-    "until",
-    "golden",
-    "brown",
-    "crisp",
-    "soft",
-    "thick",
-    "fragrant",
-    "aroma",
-    "bubbl",
+    r"\buntil\b",
+    r"\bgolden\b",
+    r"\bbrown\b",
+    r"\bcrisp\w*\b",
+    r"\bsoft\w*\b",
+    r"\bthick\w*\b",
+    r"\bfragrant\b",
+    r"\baroma\b",
+    r"\bbubbl\w*\b",
 ]
+
+CUE_STOPWORDS = {
+    "until", "when", "becomes", "become", "starts", "start",
+    "fully", "through", "excess", "sides", "completely",
+}
+
+ACTION_SYNONYMS = {
+    "add": ["add", "put", "pour", "includ", "stir", "mix"],
+    "mix": ["mix", "combin", "stir", "fold"],
+    "stir": ["stir", "mix"],
+    "roast": ["roast", "toast", "saut", "brown"],
+    "fry": ["fry", "saut"],
+    "cook": ["cook", "simmer", "boil", "reduc"],
+    "boil": ["boil", "simmer"],
+    "wash": ["wash", "rins", "clean"],
+    "peel": ["peel", "skin"],
+    "chop": ["chop", "cut", "slic", "dice"],
+    "grate": ["grate", "shred"],
+    "cover": ["cover", "lid"],
+    "garnish": ["garnish", "top", "sprinkl"],
+    "cool": ["cool"],
+    "soak": ["soak", "steep"],
+    "heat": ["heat", "warm"],
+}
 
 HEAT_WORDS = {
     "off": ["off"],
-    "low": ["low"],
+    "low": ["low", "simmer"],
     "medium": ["medium"],
     "high": ["high"],
 }
+
+
+def _has_raw_hinglish_echo(lower_text: str, facts_only_lower: str, dadi_words: list | None) -> bool:
+    """Detect when the LLM copied a multi-word Hinglish phrase from Dadi's lines instead of writing English."""
+    if not dadi_words:
+        return False
+    text_words = re.findall(r"[a-z0-9]+", lower_text)
+    if len(text_words) < 4:
+        return False
+    text_joined = " ".join(text_words)
+    for line in dadi_words:
+        line_words = re.findall(r"[a-z0-9]+", line.lower())
+        for i in range(len(line_words) - 3):
+            chunk = " ".join(line_words[i:i + 4])
+            if chunk in text_joined and chunk not in facts_only_lower:
+                return True
+    return False
 
 
 def check_llm_text(
     text: str,
     facts: dict,
     prompt: str,
-    lex: dict
+    lex: dict,
+    dadi_words: list | None = None,
 ) -> str | None:
 
-    lower = text.lower()
+    if not text or not text.strip():
+        return "empty text"
 
-    # Check that ingredients are not omitted.
-    for name, _ in facts["adds"]:
+    lower = text.lower()
+    if "=" in text or re.search(r"\bamount\s+\w+", lower):
+        return "contains raw prompt formatting"
+
+    facts_only_lower = prompt.split("Dadi's words:")[0].lower()
+    if _has_raw_hinglish_echo(lower, facts_only_lower, dadi_words):
+        return "echoes raw Hinglish words from transcript"
+
+    # Check that ingredients (both added and acted-on) are not omitted.
+    required_ingredients = [name for name, _ in facts["adds"]]
+    for name in facts["ingredients"]:
+        if name not in required_ingredients:
+            # Skip 'water' when action was generalized to 'cook the mixture'
+            if name == "water" and "cook the mixture" in facts["actions"]:
+                continue
+            required_ingredients.append(name)
+
+    for name in required_ingredients:
         if (
             name.lower() not in lower
             and name.rstrip("s").lower() not in lower
@@ -437,13 +499,13 @@ def check_llm_text(
     # Check that actions are not omitted.
     for action in facts["actions"]:
         verb = action.split()[0].lower()
-
-        if verb[:4] not in lower:
+        candidates = ACTION_SYNONYMS.get(verb, [verb[:4]])
+        if not any(re.search(rf"\b{re.escape(cand)}", lower) for cand in candidates):
             return f"action '{verb}' is missing"
 
     # Check heat.
     if facts["heat"] and not any(
-        word in lower
+        re.search(rf"\b{re.escape(word)}\b", lower)
         for word in HEAT_WORDS.get(facts["heat"], [])
     ):
         return f"flame '{facts['heat']}' is missing"
@@ -465,19 +527,20 @@ def check_llm_text(
                 r"[a-z]+",
                 facts["cue"].lower()
             )
-            if len(word) >= 5
+            if len(word) >= 4 and word not in CUE_STOPWORDS
         ]
 
         if key_words and not any(
-            word[:5] in lower for word in key_words
+            word[:4] in lower for word in key_words
         ):
             return "the doneness cue is missing"
 
     else:
-        for word in CUE_WORDS:
-            if word in lower:
+        for pattern in CUE_WORDS:
+            match = re.search(pattern, lower)
+            if match:
                 return (
-                    f"'{word}' suggests a doneness cue "
+                    f"'{match.group(0)}' suggests a doneness cue "
                     "that Dadi did not give"
                 )
 
@@ -553,11 +616,20 @@ def write_step(
             f"LLM failed ({err})",
         )
 
+    if not answer.get("title", "").strip() or not answer.get("instruction", "").strip():
+        return (
+            template_title,
+            template_instruction,
+            "template",
+            "LLM text rejected: empty title or instruction",
+        )
+
     problem = check_llm_text(
         answer["title"] + " " + answer["instruction"],
         facts,
         prompt,
         lex,
+        dadi_words=dadi_words,
     )
 
     if problem:

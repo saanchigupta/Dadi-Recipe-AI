@@ -19,9 +19,10 @@ DEFAULT_OUTPUT_DIR = PROJECT_ROOT / "output"
 DEFAULT_MODEL = "large-v3-turbo"
 
 COOKING_PROMPT = (
-    "Dadi ki rasoi. Gajar ka halwa, ghee, doodh, cheeni, elaichi, kaju, badam, "
-    "kishmish, khoya, haldi, jeera, hing, namak, mirch, tadka, bhunao, "
-    "thoda sa, chutki bhar, ek katori, ek chammach, dheemi aanch."
+    "Dadi ki rasoi. Tadka, bhunao, ubaalna, dheemi aanch, madhyam aanch, tez aanch. "
+    "Ghee, tel, doodh, paani, cheeni, namak, haldi, jeera, hing, mirch, dhania, "
+    "garam masala, elaichi, adrak, lehsun, pyaaz, tamatar, aloo, dal, chawal, "
+    "thoda sa, chutki bhar, ek katori, ek chammach, swaad anusaar."
 )
 
 

@@ -27,7 +27,7 @@ import json
 import sys
 from pathlib import Path
 
-from app.events.from_lexicon import COOKING_ACTIONS
+from app.events.from_lexicon import COOKING_ACTIONS, detect_moisture_cue
 from app.schemas.events import Confidence, EventsFile
 from app.schemas.questions import Question, QuestionsFile
 
@@ -62,9 +62,16 @@ REASON_PENALTIES = [
     ("not in the lexicon", 0.20, "ingredient not in our dictionary"),
     ("quantity not stated", 0.15, "amount not stated"),
     ("vague amount", 0.10, "amount is vague"),
+    ("did not normalize it", 0.10, "amount could not be converted"),
     ("not in the Andaaz table", 0.10, "amount could not be converted"),
+    ("has no reliable ingredient link in Task 4", 0.15,
+     "amount could not be reliably linked to this ingredient"),
+    ("word order links it to", 0.15,
+     "LLM and word order disagreed on ingredient for amount"),
     ("by the LLM, not by word order", 0.15,
      "amount linked by the LLM, not by word order"),
+    ("is a time expression, not an ingredient quantity", 0.10,
+     "LLM mistook a duration for an ingredient amount (removed)"),
     ("is not in the line: removed", 0.10,
      "the LLM said something not in the line (removed)"),
     ("not spoken in this line", 0.10,
@@ -253,7 +260,10 @@ def find_questions(
                     e
                 )
 
-            elif "not in the Andaaz table" in reasons:
+            elif (
+                "did not normalize it" in reasons
+                or "not in the Andaaz table" in reasons
+            ):
                 ask(
                     "vague_amount",
                     "medium",
@@ -262,11 +272,16 @@ def find_questions(
                     e
                 )
 
-            if "by the LLM, not by word order" in reasons:
+            if (
+                "has no reliable ingredient link in Task 4" in reasons
+                or "word order links it to" in reasons
+                or "by the LLM, not by word order" in reasons
+            ):
+                phrase_label = e.quantity.phrase or "that amount"
                 ask(
                     "unclear_amount_owner",
                     "medium",
-                    f"At {t}, was '{e.quantity.phrase}' "
+                    f"At {t}, was '{phrase_label}' "
                     f"the amount of {e.ingredient}?",
                     e
                 )
@@ -432,11 +447,26 @@ def find_questions(
         if e.ingredient
     }
 
+    seg_by_id = {
+        seg["id"]: seg
+        for seg in transcript.get("segments", [])
+        if "id" in seg
+    }
+
     for name, hits in transcript.get(
         "ingredient_mentions", {}
     ).items():
 
         if name not in used and hits:
+            if name == "water" and all(
+                detect_moisture_cue(
+                    seg_by_id.get(hit["segment_id"], {}).get("text_roman", "")
+                    or seg_by_id.get(hit["segment_id"], {}).get("text", "")
+                ) is not None
+                for hit in hits
+            ):
+                continue
+
             first = hits[0]
 
             ask(
@@ -504,7 +534,9 @@ def find_questions(
                     continue
 
                 same_time = (
-                    abs(other["time_s"] - q["time_s"]) <= 0.5
+                    q["time_s"] is not None
+                    and other["time_s"] is not None
+                    and abs(other["time_s"] - q["time_s"]) <= 0.5
                 )
 
                 same_segment = bool(
@@ -593,38 +625,15 @@ def find_questions(
 # MAIN
 # ---------------------------------------------------------------------------
 
-def main():
-    parser = argparse.ArgumentParser(
-        description="Task 7: Confidence scores and questions for Dadi"
-    )
-
-    parser.add_argument(
-        "video_id",
-        help="Folder name inside output/, e.g. gajar_ka_halwa"
-    )
-
-    parser.add_argument(
-        "--output-dir",
-        default=str(DEFAULT_OUTPUT_DIR)
-    )
-
-    args = parser.parse_args()
-
-    if hasattr(sys.stdout, "reconfigure"):
-        sys.stdout.reconfigure(
-            encoding="utf-8",
-            errors="replace"
-        )
-
-    run_dir = Path(args.output_dir) / args.video_id
-
+def run_confidence(run_dir: Path, video_id: str) -> tuple[EventsFile, QuestionsFile, list[str], list[str], list[str]]:
+    """Score events, generate questions for Dadi, and save events/questions/report files."""
     events_path = run_dir / "events.json"
 
     if not events_path.exists():
         sys.exit(
             "ERROR: events.json not found. Run Task 6 first: "
             "python -m app.events.build_events_json "
-            + args.video_id
+            + video_id
         )
 
     events_file = EventsFile.model_validate_json(
@@ -656,7 +665,7 @@ def main():
 
     # Part B: generate questions for Dadi.
     questions = QuestionsFile(
-        video_id=args.video_id,
+        video_id=video_id,
         questions=find_questions(events_file, transcript)
     )
 
@@ -669,30 +678,19 @@ def main():
         encoding="utf-8"
     )
 
-    # Generate confidence report.
-    levels = {
-        "high": 0,
-        "medium": 0,
-        "low": 0
-    }
-
+    levels = {"high": 0, "medium": 0, "low": 0}
     lines = []
 
     for e in events_file.events:
         c = e.confidence
-
         levels[c.level] += 1
-
         lines.append(
             f"{e.id} [{fmt_time(e.evidence.start)}] "
             f"{c.level.upper():<6} {c.score:.2f}  "
             f"{e.type:<15} {describe(e)}"
         )
-
         for reason in c.reasons[1:]:
-            lines.append(
-                f"{'':34}- {reason}"
-            )
+            lines.append(f"{'':34}- {reason}")
 
     q_lines = [
         f"{q.id} [{fmt_time(q.time_s or 0)}] "
@@ -705,12 +703,10 @@ def main():
         f"high {levels['high']} | "
         f"medium {levels['medium']} | "
         f"low {levels['low']}",
-
         f"Questions for Dadi: {questions.question_count}"
     ]
 
     report = run_dir / "confidence_report.txt"
-
     report.write_text(
         "\n".join(
             summary
@@ -723,6 +719,39 @@ def main():
         ),
         encoding="utf-8"
     )
+
+    return events_file, questions, summary, lines, q_lines
+
+
+def main():
+    parser = argparse.ArgumentParser(
+        description="Task 7: Confidence scores and questions for Dadi"
+    )
+
+    parser.add_argument(
+        "video_id",
+        help="Folder name inside output/, e.g. gajar_ka_halwa"
+    )
+
+    parser.add_argument(
+        "--output-dir",
+        default=str(DEFAULT_OUTPUT_DIR)
+    )
+
+    args = parser.parse_args()
+
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(
+            encoding="utf-8",
+            errors="replace"
+        )
+
+    run_dir = Path(args.output_dir) / args.video_id
+    events_path = run_dir / "events.json"
+    q_path = run_dir / "questions_for_dadi.json"
+    report = run_dir / "confidence_report.txt"
+
+    _, _, summary, lines, q_lines = run_confidence(run_dir, args.video_id)
 
     # Terminal output.
     print("Done! Confidence added to every event.")

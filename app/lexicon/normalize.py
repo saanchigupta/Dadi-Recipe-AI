@@ -269,19 +269,24 @@ def _range_text(lo: float, hi: float, unit: str) -> str:
     return f"{fmt(lo)} {unit}" if lo == hi else f"{fmt(lo)} to {fmt(hi)} {unit}"
 
 
-def describe_amount(number: float, unit_entry: dict) -> dict:
-    """Multiply the unit's range by the number and write it for beginners."""
+def describe_amount(number: float, unit_entry: dict, max_number: float | None = None) -> dict:
+    """Multiply the unit's range by the number (or numeric range) and write it for beginners."""
+    hi_factor = max_number if max_number is not None else number
     result = {"kind": unit_entry.get("kind")}
     for u in ("ml", "g", "cm"):
         if f"min_{u}" in unit_entry:
-            lo, hi = unit_entry[f"min_{u}"] * number, unit_entry[f"max_{u}"] * number
+            lo, hi = unit_entry[f"min_{u}"] * number, unit_entry[f"max_{u}"] * hi_factor
             result.update({"range_unit": u, "min": round(lo, 2), "max": round(hi, 2)})
             text = _range_text(lo, hi, u)
             if u == "ml" and hi <= 30:  # small amounts are easier in teaspoons
                 text += f" (about {_range_text(lo / 5, hi / 5, 'tsp')})"
-            result["beginner"] = text if number != 1 else f"{unit_entry['beginner']}, {text}"
+            result["beginner"] = text if (number != 1 or max_number is not None) else f"{unit_entry['beginner']}, {text}"
             return result
-    result["beginner"] = f"{number:g} {unit_entry.get('beginner', '')}".strip()
+    if max_number is not None and max_number != number:
+        result.update({"range_unit": "count", "min": number, "max": max_number})
+        result["beginner"] = _range_text(number, max_number, unit_entry.get("beginner", "")).strip()
+    else:
+        result["beginner"] = f"{number:g} {unit_entry.get('beginner', '')}".strip()
     return result
 
 
@@ -369,39 +374,75 @@ def build_quantities(terms: list, tokens: list, lex: dict) -> list:
         if idx in used:
             continue
         nxt = terms[idx + 1] if idx + 1 < len(terms) else None
+
         adjacent = (nxt is not None
                     and nxt["token_index"] == t["token_index"] + t["token_count"]
                     and not tokens[t["token_index"] + t["token_count"] - 1]["boundary_after"])
 
+        # Compound Hinglish numbers:
+        # "paune do kilo"   = 2 - 0.25 = 1.75 kg
+        # "sava do kilo"    = 2 + 0.25 = 2.25 kg
+        # "saadhe teen katori" = 3 + 0.5 = 3.5 katori
+        if t["type"] == "number" and adjacent and nxt["type"] == "number":
+            third = terms[idx + 2] if idx + 2 < len(terms) else None
+
+            third_adjacent = (
+                third is not None
+                and third["type"] == "unit"
+                and third["token_index"] == nxt["token_index"] + nxt["token_count"]
+                and not tokens[nxt["token_index"] + nxt["token_count"] - 1]["boundary_after"]
+            )
+
+            offsets = {
+                "three quarter": -0.25,
+                "one and quarter": 0.25,
+                "and a half": 0.5,
+            }
+
+            if third_adjacent and t["name"] in offsets:
+                base_value = numbers[nxt["name"]]["value"]
+                compound_value = base_value + offsets[t["name"]]
+                unit_entry = units[third["name"]]
+
+                used.update({idx, idx + 1, idx + 2})
+
+                if unit_entry.get("kind") != "time":
+                    make(
+                        [t, nxt, third],
+                        compound_value,
+                        third["name"],
+                        describe_amount(compound_value, unit_entry),
+                        False
+                    )
+                continue
+
         if t["type"] == "number_range":
-            # A numeric range directly before an ingredient: "3-4 elaichi".
-            # Preserve both bounds instead of treating the last number as the amount.
-            following = terms[idx + 1] if idx + 1 < len(terms) else None
-            if following and following["type"] == "ingredient" and (
-                following["token_index"] == t["token_index"] + t["token_count"]
-            ):
-                lo, hi = t["range_min"], t["range_max"]
-                make(
-                    [t], None, "count",
-                    {"kind": "count", "range_unit": "count", "min": lo, "max": hi,
-                     "beginner": _range_text(lo, hi, "") .strip()},
-                    False,
-                    {"ingredient": following["name"], "possible_ingredient": None, "link": "after",
-                     "_ingredient_term": following},
-                )
-                used.add(idx)
-            else:
-                # Keep an unlinked range visible for review rather than discarding it.
-                make([t], None, None,
-                     {"kind": "range", "range_unit": "count", "min": t["range_min"],
-                      "max": t["range_max"], "beginner": _range_text(t["range_min"], t["range_max"], "").strip()},
-                     False)
-                used.add(idx)
+
+            lo, hi = t["range_min"], t["range_max"]
+            # Numeric range followed by a unit (e.g. "2-3 chammach ghee" or "3-4 minute").
+            if adjacent and nxt["type"] == "unit":
+                unit_entry = units[nxt["name"]]
+                used.update({idx, idx + 1})
+                if unit_entry.get("kind") == "time":
+                    continue  # durations are handled by timing extraction, not ingredient amounts
+                make([t, nxt], None, nxt["name"], describe_amount(lo, unit_entry, max_number=hi), False)
+                continue
+
+            # A numeric range before an ingredient: "3-4 elaichi" (or via filler words).
+            make(
+                [t], None, "count",
+                {"kind": "count", "range_unit": "count", "min": lo, "max": hi,
+                 "beginner": _range_text(lo, hi, "").strip()},
+                False,
+            )
+            used.add(idx)
         elif t["type"] == "number" and adjacent and nxt["type"] == "unit":
-            # "aadha kilaas", "2 chamach"
+            # "aadha kilaas", "2 chamach"; skip time units like "2 minute"
+            used.update({idx, idx + 1})
+            if units[nxt["name"]].get("kind") == "time":
+                continue
             value = numbers[t["name"]]["value"]
             make([t, nxt], value, nxt["name"], describe_amount(value, units[nxt["name"]]), False)
-            used.update({idx, idx + 1})
         elif t["type"] == "number" and adjacent and nxt["type"] == "ingredient":
             # "chaar elaichi" = 4 cardamom pods
             value = numbers[t["name"]]["value"]
@@ -410,9 +451,11 @@ def build_quantities(terms: list, tokens: list, lex: dict) -> list:
                   "_ingredient_term": nxt})
             used.add(idx)
         elif t["type"] == "unit":
-            # a unit with no number: "katori doodh" means 1 katori
-            make([t], 1, t["name"], describe_amount(1, units[t["name"]]), False)
+            # a unit with no number: "katori doodh" means 1 katori; skip time units ("minute")
             used.add(idx)
+            if units[t["name"]].get("kind") == "time":
+                continue
+            make([t], 1, t["name"], describe_amount(1, units[t["name"]]), False)
         elif t["type"] == "vague_amount":
             entry = vague[t["name"]]
             make([t], None, None, {"kind": "vague", "beginner": entry["meaning"],

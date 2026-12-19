@@ -1,0 +1,57 @@
+{
+  "version": 1,
+  "about": "Ingredient-aware beginner ESTIMATES for Dadi's vague amounts, plus cooking-technique phrases. Every estimate is shown as an estimate next to Dadi's own words and still asks Dadi to confirm. Ranges are rough household values, not measurements. An ingredient override wins over its category. A missing entry means: no number is given, the phrase is kept and flagged.",
+  "vague_estimates": {
+    "a little": {
+      "by_ingredient": {
+        "salt":       {"min": 1.25, "max": 2.5,  "unit": "ml", "text": "about 1/4 to 1/2 tsp"},
+        "asafoetida": {"min": 0.3,  "max": 0.6,  "unit": "ml", "text": "a pinch"},
+        "saffron":    {"min": 8,    "max": 12,   "unit": "count", "text": "about 8 to 12 strands"},
+        "cardamom":   {"min": 2,    "max": 4,    "unit": "count", "text": "about 2 to 4 pods (or 1/4 tsp powder)"},
+        "water":      {"min": 30,   "max": 60,   "unit": "ml", "text": "about 2 to 4 tbsp"}
+      },
+      "by_category": {
+        "spice":      {"min": 1.25, "max": 2.5,  "unit": "ml", "text": "about 1/4 to 1/2 tsp"},
+        "fat":        {"min": 15,   "max": 30,   "unit": "ml", "text": "about 1 to 2 tbsp"},
+        "dairy":      {"min": 60,   "max": 120,  "unit": "ml", "text": "about 1/4 to 1/2 cup"},
+        "liquid":     {"min": 60,   "max": 120,  "unit": "ml", "text": "about 1/4 to 1/2 cup"},
+        "sweetener":  {"min": 15,   "max": 30,   "unit": "ml", "text": "about 1 to 2 tbsp"},
+        "nut":        {"min": 15,   "max": 30,   "unit": "ml", "text": "about 1 to 2 tbsp"},
+        "dry fruit":  {"min": 15,   "max": 30,   "unit": "ml", "text": "about 1 to 2 tbsp"},
+        "herb":       {"min": 15,   "max": 30,   "unit": "ml", "text": "about 1 to 2 tbsp, chopped"},
+        "grain":      {"min": 30,   "max": 60,   "unit": "ml", "text": "about 2 to 4 tbsp"}
+      }
+    },
+    "a light amount": {
+      "by_ingredient": {
+        "salt": {"min": 0.6, "max": 1.25, "unit": "ml", "text": "about 1/8 to 1/4 tsp"}
+      },
+      "by_category": {
+        "spice":     {"min": 0.6, "max": 1.25, "unit": "ml", "text": "about 1/8 to 1/4 tsp"},
+        "fat":       {"min": 5,   "max": 10,   "unit": "ml", "text": "about 1 to 2 tsp"},
+        "sweetener": {"min": 5,   "max": 10,   "unit": "ml", "text": "about 1 to 2 tsp"},
+        "herb":      {"min": 5,   "max": 15,   "unit": "ml", "text": "a light sprinkle, about 1 tsp to 1 tbsp"}
+      }
+    },
+    "to taste": {
+      "by_ingredient": {
+        "salt":  {"text": "start with about 1/4 tsp, taste, then add more"},
+        "sugar": {"text": "start with a little, taste, then add more"}
+      },
+      "by_category": {
+        "spice":     {"text": "start with a little, taste, then add more"},
+        "sweetener": {"text": "start with a little, taste, then add more"}
+      }
+    }
+  },
+  "precise_units": ["kilo", "gram", "litre", "ml", "teaspoon", "tablespoon", "count", "paav"],
+  "techniques": {
+    "thoroughly":        {"english": "thoroughly / well (do not rush this)", "variants": ["achhe se", "acche se", "achchhe se", "ache se", "badhiya se"]},
+    "little by little":  {"english": "a little at a time, not all at once", "variants": ["thoda thoda karke", "thoda thoda", "thodi thodi", "thoda thoda daal ke"]},
+    "slowly":            {"english": "slowly, gently", "variants": ["dheere dheere", "dhire dhire", "aaram se"]},
+    "keep stirring":     {"english": "keep stirring all the time so it does not stick", "variants": ["chalaate raho", "chalate raho", "chalaate rehna", "lagatar chalaao", "lagaatar chalao"]},
+    "lightly":           {"english": "lightly, just a little", "variants": ["halka halka", "halke se", "halka sa bhun"]},
+    "covered":           {"english": "with the lid on", "variants": ["dhak kar", "dhakkar", "dhakkan laga ke", "dhakkan lagaakar", "dhak ke"]},
+    "mash":              {"english": "mash / press with the spoon", "variants": ["daba daba ke", "masal ke", "maslo", "mash karo"]}
+  }
+}

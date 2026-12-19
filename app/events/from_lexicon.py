@@ -31,24 +31,39 @@ PROJECT_ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_OUTPUT_DIR = PROJECT_ROOT / "output"
 
 # Lexicon actions that are really about the flame, not an action
-HEAT_ACTIONS = {"simmer": "low", "high heat": "high"}
+HEAT_ACTIONS = {"simmer": "low", "medium heat": "medium", "high heat": "high"}
 # If one of these actions is in the line, a mentioned ingredient is being ADDED
 ADDING_ACTIONS = {"add", "mix"}
 # Preparation steps: the ingredient is being washed/peeled/cut, NOT added to the pan
 PREP_ACTIONS = {"wash", "peel", "chop", "grate", "soak"}
 # A time only counts as a cooking step if the line also has one of these
-COOKING_ACTIONS = {"cook", "roast", "fry", "boil", "simmer", "high heat", "heat", "stir"}
+COOKING_ACTIONS = {"cook", "roast", "fry", "boil", "simmer", "medium heat", "high heat", "heat", "stir"}
 
 # "ghee men" / "ghee mein" = IN the ghee (the pan's fat), not adding ghee
 LOCATIVE_AFTER = r"(?:men|mein|me|main)"
 # "bache hue ghee" = the remaining ghee, not a new addition
 REMAINING_BEFORE = r"(?:bache|bacha|bachi|bachaa)\s+(?:hue|huye|hua|huaa)?\s*"
 
-# "15 minute", "10 se 15 minat", "do ghante"
+# "15 minute", "2-3 minute", "10 se 15 minat", "do ghante"
 TIME_PATTERN = re.compile(
-    r"\b(?P<a>\d+|[a-z]+)\s*(?:se\s*(?P<b>\d+|[a-z]+)\s*)?"
+    r"\b(?P<a>\d+(?:\.\d+)?|[a-z]+)\s*(?:(?:-|se)\s*(?P<b>\d+(?:\.\d+)?|[a-z]+)\s*)?"
     r"(?P<unit>minutes?|minut|minat|mint|ment|lent|min|mins|ghanta|ghante)\b"
 )
+
+# Generic moisture-reduction cue pattern (applies to any curry, sabzi, halwa, gravy, etc.)
+MOISTURE_CUE_PATTERN = re.compile(
+    r"(?:paani|pani|water|moisture|liquid).{0,120}"
+    r"(?:khushk|khooshk|khooshag|khushag|khushak|"
+    r"sookh|sukh|sukhk|dry|evaporat).{0,50}"
+    r"(?:(?:ho|hoke)\s*)?(?:jaane|jane|jae|jaaye|tak|until)"
+)
+MOISTURE_CUE_ENGLISH = "until the excess moisture has evaporated"
+
+
+def detect_moisture_cue(text: str) -> str | None:
+    """Return the matched moisture-evaporation phrase if present in text, else None."""
+    match = MOISTURE_CUE_PATTERN.search((text or "").lower())
+    return match.group(0).strip() if match else None
 
 # ---------------------------------------------------------------------------
 # 1. Converters: Task 4 data -> schema pieces
@@ -114,40 +129,93 @@ def quantity_from_task4(q: dict) -> dict:
     }
 
 
+
 def parse_durations(text_roman: str, numbers: dict):
-    """Find all cooking durations in a transcript line."""
-    matches = TIME_PATTERN.finditer(text_roman.lower())
-    durations = []
+    """Find cooking durations, including compound Hinglish numbers."""
+    text = (text_roman or "").lower()
+
+    unit_pattern = (
+        r"minutes?|minut|minat|mint|ment|lent|min|mins|ghanta|ghante"
+    )
+
+    number_lookup = {}
+    for name, entry in numbers.items():
+        for variant in entry["variants"]:
+            number_lookup[variant] = (name, float(entry["value"]))
+
+    offsets = {
+        "three quarter": -0.25,
+        "one and quarter": 0.25,
+        "and a half": 0.5,
+    }
+
+    number_pattern = r"\d+(?:\.\d+)?|[a-z]+"
+
+    pattern = re.compile(
+        rf"\b(?P<a>{number_pattern})"
+        rf"(?:\s+(?P<base>(?!se\b){number_pattern}))?"
+        rf"(?:\s*(?:-|se)\s*(?P<b>{number_pattern}))?"
+        rf"\s*(?P<unit>{unit_pattern})\b"
+    )
 
     def to_number(word):
         if word is None:
             return None
-        if word.isdigit():
+        if re.fullmatch(r"\d+(?:\.\d+)?", word):
             return float(word)
-        for entry in numbers.values():
-            if word in entry["variants"]:
-                return float(entry["value"])
-        return None
+        found = number_lookup.get(word)
+        return found[1] if found else None
 
-    for match in matches:
-        a = to_number(match["a"])
-        b = to_number(match["b"])
+    durations = []
 
-        if a is None:
+    for match in pattern.finditer(text):
+        a = match["a"]
+        base = match["base"]
+        b = match["b"]
+
+        first = number_lookup.get(a)
+
+        if first is None and not re.fullmatch(r"\d+(?:\.\d+)?", a):
             continue
 
+        value = to_number(a)
+        if value is None:
+            continue
+
+        # Compound forms: paune do, sava das, saadhe paanch.
+        if base is not None:
+            if first is None:
+                continue
+
+            name = first[0]
+            base_value = to_number(base)
+
+            if name not in offsets or base_value is None:
+                continue
+
+            value = base_value + offsets[name]
+
+        # A range such as "10 se 15 minute".
+        if b is not None:
+            if base is not None:
+                continue
+            upper = to_number(b)
+            if upper is None:
+                continue
+        else:
+            upper = value
+
         factor = 60 if match["unit"].startswith("ghant") else 1
-        lo = a * factor
-        hi = (b if b is not None else a) * factor
 
         durations.append({
-            "phrase": match.group(0),
-            "min_minutes": lo,
-            "max_minutes": hi,
+            "phrase": match.group(0).strip(),
+            "min_minutes": value * factor,
+            "max_minutes": upper * factor,
             "until_cue": False
         })
 
     return durations
+
 
 
 def is_not_an_addition(term: dict, text_roman: str) -> bool:
@@ -231,11 +299,24 @@ def rule_events_for_segment(seg: dict, lex: dict) -> list:
             add("action", [t], action=t["name"])
 
     # doneness cues
+    has_cue = False
     for t in terms:
         if t["type"] == "doneness_cue":
+            has_cue = True
             english = lex["cooking"]["doneness_cues"][t["name"]]["english"]
             add("doneness_cue", [t], cue=t["heard"], cue_english=english,
                 duration={"phrase": t["heard"], "until_cue": True})
+
+    if not has_cue:
+        moisture_phrase = detect_moisture_cue(text_roman)
+        if moisture_phrase:
+            add(
+                "doneness_cue",
+                [{"heard": moisture_phrase, "review_reasons": []}],
+                cue=moisture_phrase,
+                cue_english=MOISTURE_CUE_ENGLISH,
+                duration={"phrase": moisture_phrase, "until_cue": True},
+            )
 
     # timing: "15 minute" - only when the line is really about cooking.
     # "sirf 10 minut mein banaaiye" (an intro claim) has no cooking action, so it is skipped.

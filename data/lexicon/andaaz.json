@@ -2,52 +2,463 @@
   "version": 1,
   "about": "Dadi's measures (andaaz) mapped to beginner-friendly RANGES. Ranges are rough household estimates, not lab values. Always show the original phrase next to the range.",
   "units": {
-    "pinch":        {"variants": ["chutki", "chutki bhar", "chuttki", "pinch"], "kind": "volume", "min_ml": 0.3, "max_ml": 0.6, "beginner": "a pinch (about 1/16 to 1/8 tsp)"},
-    "handful":      {"variants": ["mutthi", "mutthi bhar", "mutthee", "mutti", "handful"], "kind": "volume", "min_ml": 60, "max_ml": 120, "beginner": "a handful (about 1/4 to 1/2 cup)"},
-    "teaspoon":     {"variants": ["chhota chammach", "chota chammach", "chhoti chammach", "teaspoon", "tsp"], "kind": "volume", "min_ml": 5, "max_ml": 5, "beginner": "1 teaspoon"},
-    "tablespoon":   {"variants": ["bada chammach", "badaa chammach", "badi chammach", "tablespoon", "tbsp"], "kind": "volume", "min_ml": 15, "max_ml": 15, "beginner": "1 tablespoon"},
-    "spoon":        {"variants": ["chammach", "chamach", "chammuch", "chamcha", "chammad", "chamad", "spoon"], "kind": "volume", "min_ml": 5, "max_ml": 15, "beginner": "1 spoon (somewhere between 1 tsp and 1 tbsp: size not said)"},
-    "ladle":        {"variants": ["karchhi", "kadchhi", "karchi", "kalchhi", "ladle"], "kind": "volume", "min_ml": 60, "max_ml": 120, "beginner": "1 ladle (about 1/4 to 1/2 cup)"},
-    "katori":       {"variants": ["katori", "katoree", "kathori", "bowl"], "kind": "volume", "min_ml": 150, "max_ml": 200, "beginner": "1 katori (about 2/3 to 3/4 cup)"},
-    "cup":          {"variants": ["cup", "kap", "pyaala", "pyala"], "kind": "volume", "min_ml": 200, "max_ml": 250, "beginner": "1 cup (200 to 250 ml)"},
-    "glass":        {"variants": ["glass", "gilaas", "gilas", "glaas", "kilaas", "kilas"], "kind": "volume", "min_ml": 200, "max_ml": 250, "beginner": "1 glass (200 to 250 ml)"},
-    "litre":        {"variants": ["litre", "liter", "leetar", "ltr"], "kind": "volume", "min_ml": 1000, "max_ml": 1000, "beginner": "1 litre"},
-    "ml":           {"variants": ["ml", "millilitre", "ml."], "kind": "volume", "min_ml": 1, "max_ml": 1, "beginner": "1 ml"},
-    "minute": {
-    "variants": ["minute", "minutes", "min", "mins", "mint", "ment", "lent", "lेंट"],
-    "kind": "time",
-    "beginner": "minute(s)"
+    "pinch": {
+      "variants": [
+        "chutki",
+        "chutki bhar",
+        "chuttki",
+        "pinch"
+      ],
+      "kind": "volume",
+      "min_ml": 0.3,
+      "max_ml": 0.6,
+      "beginner": "a pinch (about 1/16 to 1/8 tsp)"
     },
-    "kilo":         {"variants": ["kilo", "kg", "kilogram", "kilo gram"], "kind": "weight", "min_g": 1000, "max_g": 1000, "beginner": "1 kg"},
-    "gram":         {"variants": ["gram", "graam", "gm", "grams"], "kind": "weight", "min_g": 1, "max_g": 1, "beginner": "1 g"},
-    "paav":         {"variants": ["paav", "pav", "paao", "pao"], "kind": "weight", "min_g": 250, "max_g": 250, "beginner": "a quarter kilo (250 g)"},
-    "finger piece": {"variants": ["ungli bhar", "ek ungli", "inch", "inch ka tukda"], "kind": "length", "min_cm": 2, "max_cm": 3, "beginner": "a finger-length piece (about 1 inch)"},
-    "piece":        {"variants": ["tukda", "tukde", "tukra", "piece", "pieces"], "kind": "count", "beginner": "piece(s)"},
-    "pod":          {"variants": ["daana", "dana", "daane", "pod", "pods"], "kind": "count", "beginner": "pod(s)/seed(s)"}
+    "handful": {
+      "variants": [
+        "mutthi",
+        "mutthi bhar",
+        "mutthee",
+        "mutti",
+        "handful"
+      ],
+      "kind": "volume",
+      "min_ml": 60,
+      "max_ml": 120,
+      "beginner": "a handful (about 1/4 to 1/2 cup)"
+    },
+    "teaspoon": {
+      "variants": [
+        "chhota chammach",
+        "chota chammach",
+        "chhoti chammach",
+        "teaspoon",
+        "tsp"
+      ],
+      "kind": "volume",
+      "min_ml": 5,
+      "max_ml": 5,
+      "beginner": "1 teaspoon"
+    },
+    "tablespoon": {
+      "variants": [
+        "bada chammach",
+        "badaa chammach",
+        "badi chammach",
+        "tablespoon",
+        "tbsp"
+      ],
+      "kind": "volume",
+      "min_ml": 15,
+      "max_ml": 15,
+      "beginner": "1 tablespoon"
+    },
+    "spoon": {
+      "variants": [
+        "chammach",
+        "chamach",
+        "chammuch",
+        "chamcha",
+        "chammad",
+        "chamad",
+        "spoon"
+      ],
+      "kind": "volume",
+      "min_ml": 5,
+      "max_ml": 15,
+      "beginner": "1 spoon (somewhere between 1 tsp and 1 tbsp: size not said)"
+    },
+    "ladle": {
+      "variants": [
+        "karchhi",
+        "kadchhi",
+        "karchi",
+        "kalchhi",
+        "ladle"
+      ],
+      "kind": "volume",
+      "min_ml": 60,
+      "max_ml": 120,
+      "beginner": "1 ladle (about 1/4 to 1/2 cup)"
+    },
+    "katori": {
+      "variants": [
+        "katori",
+        "katoree",
+        "kathori",
+        "bowl"
+      ],
+      "kind": "volume",
+      "min_ml": 150,
+      "max_ml": 200,
+      "beginner": "1 katori (about 2/3 to 3/4 cup)"
+    },
+    "cup": {
+      "variants": [
+        "cup",
+        "kap",
+        "pyaala",
+        "pyala"
+      ],
+      "kind": "volume",
+      "min_ml": 200,
+      "max_ml": 250,
+      "beginner": "1 cup (200 to 250 ml)"
+    },
+    "glass": {
+      "variants": [
+        "glass",
+        "gilaas",
+        "gilas",
+        "glaas",
+        "kilaas",
+        "kilas"
+      ],
+      "kind": "volume",
+      "min_ml": 200,
+      "max_ml": 250,
+      "beginner": "1 glass (200 to 250 ml)"
+    },
+    "litre": {
+      "variants": [
+        "litre",
+        "liter",
+        "leetar",
+        "ltr"
+      ],
+      "kind": "volume",
+      "min_ml": 1000,
+      "max_ml": 1000,
+      "beginner": "1 litre"
+    },
+    "ml": {
+      "variants": [
+        "ml",
+        "millilitre",
+        "ml."
+      ],
+      "kind": "volume",
+      "min_ml": 1,
+      "max_ml": 1,
+      "beginner": "1 ml"
+    },
+    "minute": {
+      "variants": [
+        "minute",
+        "minutes",
+        "min",
+        "mins",
+        "minut",
+        "minat",
+        "mint",
+        "ment",
+        "lent"
+      ],
+      "kind": "time",
+      "beginner": "minute(s)"
+    },
+    "kilo": {
+      "variants": [
+        "kilo",
+        "kg",
+        "kilogram",
+        "kilo gram"
+      ],
+      "kind": "weight",
+      "min_g": 1000,
+      "max_g": 1000,
+      "beginner": "1 kg"
+    },
+    "gram": {
+      "variants": [
+        "gram",
+        "graam",
+        "gm",
+        "grams"
+      ],
+      "kind": "weight",
+      "min_g": 1,
+      "max_g": 1,
+      "beginner": "1 g"
+    },
+    "paav": {
+      "variants": [
+        "paav",
+        "pav",
+        "paao",
+        "pao"
+      ],
+      "kind": "weight",
+      "min_g": 250,
+      "max_g": 250,
+      "beginner": "a quarter kilo (250 g)"
+    },
+    "finger piece": {
+      "variants": [
+        "ungli bhar",
+        "ek ungli",
+        "inch",
+        "inch ka tukda"
+      ],
+      "kind": "length",
+      "min_cm": 2,
+      "max_cm": 3,
+      "beginner": "a finger-length piece (about 1 inch)"
+    },
+    "piece": {
+      "variants": [
+        "tukda",
+        "tukde",
+        "tukra",
+        "piece",
+        "pieces"
+      ],
+      "kind": "count",
+      "beginner": "piece(s)"
+    },
+    "pod": {
+      "variants": [
+        "daana",
+        "dana",
+        "daane",
+        "pod",
+        "pods"
+      ],
+      "kind": "count",
+      "beginner": "pod(s)/seed(s)"
+    }
   },
   "numbers": {
-    "half":       {"variants": ["aadha", "adha", "aadhi", "half"], "value": 0.5},
-    "quarter":    {"variants": ["chauthai", "quarter"], "value": 0.25},
-    "three quarter": {"variants": ["paune", "paun"], "value": 0.75},
-    "one and quarter": {"variants": ["sava", "savaa"], "value": 1.25},
-    "one and half": {"variants": ["dedh", "derh"], "value": 1.5},
-    "two and half": {"variants": ["dhaai", "dhai", "dhaee"], "value": 2.5},
-    "one":   {"variants": ["ek", "ik", "one", "1"], "value": 1},
-    "two":   {"variants": ["do", "two", "2"], "value": 2},
-    "three": {"variants": ["teen", "three", "3"], "value": 3},
-    "four":  {"variants": ["chaar", "char", "four", "4"], "value": 4},
-    "five":  {"variants": ["paanch", "panch", "five", "5"], "value": 5},
-    "six":   {"variants": ["chhah", "chhe", "chah", "six", "6"], "value": 6},
-    "seven": {"variants": ["saat", "sat", "seven", "7"], "value": 7},
-    "eight": {"variants": ["aath", "aanth", "eight", "8"], "value": 8},
-    "ten":   {"variants": ["das", "dus", "ten", "10"], "value": 10}
+    "half": {
+      "variants": [
+        "aadha",
+        "adha",
+        "aadhi",
+        "half"
+      ],
+      "value": 0.5
+    },
+    "quarter": {
+      "variants": [
+        "chauthai",
+        "quarter"
+      ],
+      "value": 0.25
+    },
+    "three quarter": {
+      "variants": [
+        "paune",
+        "paun",
+        "pauna",
+        "pauni"
+      ],
+      "value": 0.75
+    },
+    "one and quarter": {
+      "variants": [
+        "sava",
+        "savaa"
+      ],
+      "value": 1.25
+    },
+    "one and half": {
+      "variants": [
+        "dedh",
+        "derh"
+      ],
+      "value": 1.5
+    },
+    "two and half": {
+      "variants": [
+        "dhaai",
+        "dhai",
+        "dhaee"
+      ],
+      "value": 2.5
+    },
+    "one": {
+      "variants": [
+        "ek",
+        "ik",
+        "one",
+        "1"
+      ],
+      "value": 1
+    },
+    "two": {
+      "variants": [
+        "do",
+        "two",
+        "2"
+      ],
+      "value": 2
+    },
+    "three": {
+      "variants": [
+        "teen",
+        "three",
+        "3"
+      ],
+      "value": 3
+    },
+    "four": {
+      "variants": [
+        "chaar",
+        "char",
+        "four",
+        "4"
+      ],
+      "value": 4
+    },
+    "five": {
+      "variants": [
+        "paanch",
+        "panch",
+        "five",
+        "5"
+      ],
+      "value": 5
+    },
+    "six": {
+      "variants": [
+        "chhah",
+        "chhe",
+        "chah",
+        "six",
+        "6"
+      ],
+      "value": 6
+    },
+    "seven": {
+      "variants": [
+        "saat",
+        "sat",
+        "seven",
+        "7"
+      ],
+      "value": 7
+    },
+    "eight": {
+      "variants": [
+        "aath",
+        "aanth",
+        "eight",
+        "8"
+      ],
+      "value": 8
+    },
+    "ten": {
+      "variants": [
+        "das",
+        "dus",
+        "ten",
+        "10"
+      ],
+      "value": 10
+    },
+    "and a half": {
+      "variants": [
+        "saadhe",
+        "sadhe",
+        "saade"
+      ],
+      "value": 0.5,
+      "compound_only": true
+    }
   },
   "vague_amounts": {
-    "a little":     {"variants": ["thoda", "thoda sa", "thodi", "thodi si", "thora", "thora saa", "thoda saa", "zara sa", "a little"], "meaning": "a small amount", "needs_question": true},
-    "a lot":        {"variants": ["zyaada", "jyada", "zyada", "bahut", "bahut saara", "dher saara", "khoob"], "meaning": "a generous amount", "needs_question": true},
-    "to taste":     {"variants": ["swaad anusaar", "swad anusar", "swaad ke hisaab se", "taste ke hisaab se", "to taste"], "meaning": "to taste", "needs_question": false},
-    "by estimate":  {"variants": ["andaaz se", "andaze se", "andaaz", "andaza", "estimate"], "meaning": "by eye / estimate", "needs_question": true},
-    "as needed":    {"variants": ["zaroorat ke hisaab se", "jarurat ke hisab se", "as needed", "jitna chahiye"], "meaning": "as needed", "needs_question": true},
-    "equal amount": {"variants": ["utna hi", "barabar", "equal"], "meaning": "the same amount as before", "needs_question": true}
+    "a little": {
+      "variants": [
+        "thoda",
+        "thoda sa",
+        "thodi",
+        "thodi si",
+        "thora",
+        "thora saa",
+        "thoda saa",
+        "zara sa",
+        "a little"
+      ],
+      "meaning": "a small amount",
+      "needs_question": true
+    },
+    "a lot": {
+      "variants": [
+        "zyaada",
+        "jyada",
+        "zyada",
+        "bahut",
+        "bahut saara",
+        "dher saara",
+        "khoob"
+      ],
+      "meaning": "a generous amount",
+      "needs_question": true
+    },
+    "to taste": {
+      "variants": [
+        "swaad anusaar",
+        "swad anusar",
+        "swaad ke hisaab se",
+        "taste ke hisaab se",
+        "to taste"
+      ],
+      "meaning": "to taste",
+      "needs_question": false
+    },
+    "by estimate": {
+      "variants": [
+        "andaaz se",
+        "andaze se",
+        "andaaz",
+        "andaza",
+        "estimate"
+      ],
+      "meaning": "by eye / estimate",
+      "needs_question": true
+    },
+    "as needed": {
+      "variants": [
+        "zaroorat ke hisaab se",
+        "jarurat ke hisab se",
+        "as needed",
+        "jitna chahiye",
+        "jitna chahiye utna",
+        "jitna chahiye utna hi"
+      ],
+      "meaning": "as needed",
+      "needs_question": true
+    },
+    "equal amount": {
+      "variants": [
+        "utna hi",
+        "barabar",
+        "equal"
+      ],
+      "meaning": "the same amount as before",
+      "needs_question": true
+    },
+    "a little more": {
+      "variants": [
+        "thoda zyada",
+        "thoda jyada",
+        "thodi zyada",
+        "thoda aur",
+        "thodi aur",
+        "thoda sa aur"
+      ],
+      "meaning": "a little more",
+      "needs_question": true
+    },
+    "a light amount": {
+      "variants": [
+        "halka sa",
+        "halki si",
+        "halka saa",
+        "halki see"
+      ],
+      "meaning": "a very small amount, a light sprinkle",
+      "needs_question": true
+    }
   }
 }

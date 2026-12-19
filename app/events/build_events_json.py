@@ -36,6 +36,7 @@ PROJECT_ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_OUTPUT_DIR = PROJECT_ROOT / "output"
 SCHEMA_FILE = PROJECT_ROOT / "data" / "schemas" / "events.schema.json"
 
+LLM_ONLY_REASON = "found only by the LLM, not confirmed by lexicon rules"
 MERGE_GAP_S = 10.0   # repeated mentions closer than this (seconds) are joined
 MERGEABLE_TYPES = {"add_ingredient", "action", "heat"}
 
@@ -61,8 +62,9 @@ def same_thing(a: dict, b: dict) -> bool:
 def join(a: dict, b: dict) -> dict:
     """Join b into a. Keeps every piece of evidence and every review reason."""
     ea, eb = a["evidence"], b["evidence"]
-    if eb["segment_ids"] != ea["segment_ids"]:
-        ea["segment_ids"] = ea["segment_ids"] + [s for s in eb["segment_ids"] if s not in ea["segment_ids"]]
+    new_segs = [s for s in eb["segment_ids"] if s not in ea["segment_ids"]]
+    if new_segs:
+        ea["segment_ids"] = ea["segment_ids"] + new_segs
         ea["text"] = f"{ea['text']} / {eb['text']}"
         if ea.get("text_roman") and eb.get("text_roman"):
             ea["text_roman"] = f"{ea['text_roman']} / {eb['text_roman']}"
@@ -77,15 +79,22 @@ def join(a: dict, b: dict) -> dict:
     if a["type"] == "add_ingredient" and a["quantity"]["status"] == "not_stated" \
             and b["quantity"]["status"] != "not_stated":
         a["quantity"] = b["quantity"]
+    a["found_by"] = sorted(set(a.get("found_by", [])) | set(b.get("found_by", [])))
     ra, rb = a["review"], b["review"]
     for r in rb["reasons"]:
         if r not in ra["reasons"]:
             ra["reasons"].append(r)
     if a["type"] == "add_ingredient" and a["quantity"]["status"] != "not_stated":
         ra["reasons"] = [r for r in ra["reasons"] if r != "quantity not stated"]
+    if "rules" in a["found_by"]:
+        ra["reasons"] = [r for r in ra["reasons"] if r != LLM_ONLY_REASON]
     ra["sources"] = sorted(set(ra["sources"]) | set(rb["sources"]))
+    if "llm" in ra["sources"] and not any(
+        "llm" in r.lower() or "not in the lexicon" in r.lower() or "not in the line" in r.lower()
+        for r in ra["reasons"]
+    ):
+        ra["sources"] = [s for s in ra["sources"] if s != "llm"]
     ra["needs_review"] = bool(ra["reasons"])
-    a["found_by"] = sorted(set(a.get("found_by", [])) | set(b.get("found_by", [])))
     return a
 
 
@@ -96,7 +105,7 @@ def join_repeats(events: list) -> tuple:
         partner = None
         for prev in reversed(result):
             if e["evidence"]["start"] - prev["evidence"]["end"] > MERGE_GAP_S:
-                break  # too far back in time
+                continue  # too far back in time
             if prev["evidence"]["segment_ids"] == e["evidence"]["segment_ids"]:
                 continue  # same line: Task 5.3 already handled it
             if same_thing(prev, e):
@@ -114,8 +123,9 @@ def join_repeats(events: list) -> tuple:
 # 2. Build and save events.json
 # ---------------------------------------------------------------------------
 
-def load_source(run_dir: Path) -> tuple:
-    for name in ("events_llm.json", "events_rules.json"):
+def load_source(run_dir: Path, preferred_source: str | None = None) -> tuple:
+    candidates = (preferred_source,) if preferred_source else ("events_llm.json", "events_rules.json")
+    for name in candidates:
         path = run_dir / name
         if path.exists():
             return EventsFile.model_validate_json(path.read_text(encoding="utf-8")), name
@@ -123,8 +133,8 @@ def load_source(run_dir: Path) -> tuple:
              "or Task 5.2 (python -m app.events.from_lexicon <video_id>) first.")
 
 
-def build_events_json(run_dir: Path, video_id: str) -> tuple:
-    source_file, source_name = load_source(run_dir)
+def build_events_json(run_dir: Path, video_id: str, preferred_source: str | None = None) -> tuple:
+    source_file, source_name = load_source(run_dir, preferred_source=preferred_source)
     events = [e.model_dump() for e in source_file.events]
     events.sort(key=lambda e: e["evidence"]["start"])     # stable: keeps order inside a line
     events, joined = join_repeats(events)

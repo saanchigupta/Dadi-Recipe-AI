@@ -163,6 +163,20 @@ def add_roman_hinglish(transcript: dict) -> dict:
     return transcript
 
 
+def write_roman_transcript(transcript: dict, path: Path) -> None:
+    from app.audio.transcribe import format_time
+
+    lines = []
+    for seg in transcript["segments"]:
+        lines.append(
+            f"[{format_time(seg['start'])} -> "
+            f"{format_time(seg['end'])}] {seg['text_roman']}"
+        )
+        lines.append(f"{'':21}{seg['text']}")
+
+    path.write_text("\n".join(lines), encoding="utf-8")
+
+
 def main():
     parser = argparse.ArgumentParser(
         description="Add Roman Hinglish to transcript.json"
@@ -199,19 +213,8 @@ def main():
         encoding="utf-8"
     )
 
-    from app.audio.transcribe import format_time
-
-    lines = []
-
-    for seg in transcript["segments"]:
-        lines.append(
-            f"[{format_time(seg['start'])} -> "
-            f"{format_time(seg['end'])}] {seg['text_roman']}"
-        )
-        lines.append(f"{'':21}{seg['text']}")
-
     txt_path = run_dir / "transcript_roman.txt"
-    txt_path.write_text("\n".join(lines), encoding="utf-8")
+    write_roman_transcript(transcript, txt_path)
 
     print("First 5 lines (Roman | original):")
 

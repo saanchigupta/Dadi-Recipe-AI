@@ -2,82 +2,752 @@
   "version": 1,
   "about": "Kitchen words Dadi may say. 'variants' are the spellings we might see in the Roman Hinglish transcript. Add new spellings whenever you find them.",
   "ingredients": {
-    "carrot":        {"hindi": "gajar",      "category": "vegetable", "variants": ["gajar", "gaajar", "gajjar", "gajar ka", "carrot", "carrots"]},
-    "ghee":          {"hindi": "ghee",       "category": "fat",       "variants": ["ghee", "ghi", "gee", "desi ghee", "desi gee", "ghiu"]},
-    "oil":           {"hindi": "tel",        "category": "fat",       "variants": ["tel", "tael", "oil", "refined"]},
-    "butter":        {"hindi": "makkhan",    "category": "fat",       "variants": ["makkhan", "makhan", "butter"]},
-    "milk":          {"hindi": "doodh",      "category": "dairy",     "variants": ["doodh", "dudh", "dood", "milk"]},
-    "khoya": {"hindi": "khoya", "category": "dairy", "variants": ["khoya", "khova", "mawa", "maava", "mava", "maav", "khoa"]},
-    "cream":         {"hindi": "malai",      "category": "dairy",     "variants": ["malai", "malaai", "cream"]},
-    "curd":          {"hindi": "dahi",       "category": "dairy",     "variants": ["dahi", "dahee", "curd", "yogurt"]},
-    "paneer":        {"hindi": "paneer",     "category": "dairy",     "variants": ["paneer", "panir", "panner"]},
-    "condensed milk":{"hindi": "milkmaid",   "category": "dairy",     "variants": ["condensed milk", "milkmaid", "milk maid"]},
-    "sugar":         {"hindi": "cheeni",     "category": "sweetener", "variants": ["cheeni", "chini", "shakkar", "sugar"]},
-    "jaggery":       {"hindi": "gud",        "category": "sweetener", "variants": ["gud", "gur", "goor", "jaggery"]},
-    "cardamom":      {"hindi": "elaichi",    "category": "spice",     "variants": ["elaichi", "ilaichi", "ilaaychi", "elaychi", "ilayachi", "alaichi", "alaaechi", "alaechi", "elaaichi", "hari elaichi", "hari ilaichi", "hari alaichi", "hari alaaechi", "chhoti elaichi", "cardamom", "green cardamom"]},
-    "cashew":        {"hindi": "kaju",       "category": "nut",       "variants": ["kaju", "kaajoo", "kaaju", "cashew", "cashews"]},
-    "almond":        {"hindi": "badam",      "category": "nut",       "variants": ["badam", "baadaam", "baadam", "almond", "almonds"]},
-    "raisin":        {"hindi": "kishmish",   "category": "dry fruit", "variants": ["kishmish", "kismis", "kishmis", "munakka", "raisin", "raisins"]},
-    
-    "dry fruits":    {"hindi": "dry fruits", "category": "dry fruit", "variants": ["dry fruits", "dry fruit", "dryfruits", "drai fruits", "draai fruits", "draay fruits", "draayphroots"], "uncertain_variants": ["draapshuts", "draaphruts", "draipshuts"]},
-       
-    "pistachio":     {"hindi": "pista",      "category": "nut",       "variants": ["pista", "pistaa", "pistachio"]},
-    "coconut":       {"hindi": "nariyal",    "category": "dry fruit", "variants": ["nariyal", "naariyal", "coconut", "khopra"]},
-    "saffron":       {"hindi": "kesar",      "category": "spice",     "variants": ["kesar", "kesari", "saffron", "zafran"]},
-    "salt":          {"hindi": "namak",      "category": "spice",     "variants": ["namak", "nimak", "salt"]},
-    "turmeric":      {"hindi": "haldi",      "category": "spice",     "variants": ["haldi", "haldee", "turmeric"]},
-    "red chilli powder": {"hindi": "laal mirch", "category": "spice", "variants": ["laal mirch", "lal mirch", "mirchi powder", "red chilli", "chilli powder"]},
-    "green chilli":  {"hindi": "hari mirch", "category": "vegetable", "variants": ["hari mirch", "haree mirch", "green chilli", "mirchi"]},
-    "cumin":         {"hindi": "jeera",      "category": "spice",     "variants": ["jeera", "jira", "zeera", "jeeraa", "cumin"]},
-    "mustard seeds": {"hindi": "rai",        "category": "spice",     "variants": ["rai", "raai", "sarson", "mustard"]},
-    "asafoetida":    {"hindi": "hing",       "category": "spice",     "variants": ["hing", "heeng", "hingu", "asafoetida"]},
-    "coriander powder": {"hindi": "dhania powder", "category": "spice", "variants": ["dhania powder", "dhaniya powder", "pisa dhaniya", "coriander powder"]},
-    "coriander leaves": {"hindi": "hara dhania", "category": "herb",  "variants": ["hara dhania", "hara dhaniya", "dhaniya patti", "dhania", "dhaniya", "coriander"]},
-    "garam masala":  {"hindi": "garam masala", "category": "spice",   "variants": ["garam masala", "garam masaala"]},
-    "ginger":        {"hindi": "adrak",      "category": "vegetable", "variants": ["adrak", "adrakh", "ginger"]},
-    "garlic":        {"hindi": "lehsun",     "category": "vegetable", "variants": ["lehsun", "lahsun", "lasun", "garlic"]},
-    "onion":         {"hindi": "pyaaz",      "category": "vegetable", "variants": ["pyaaz", "pyaz", "pyaj", "kanda", "onion", "onions"]},
-    "tomato":        {"hindi": "tamatar",    "category": "vegetable", "variants": ["tamatar", "tamaatar", "tomato", "tomatoes"]},
-    "potato":        {"hindi": "aloo",       "category": "vegetable", "variants": ["aloo", "aaloo", "alu", "potato", "potatoes"]},
-    "water":         {"hindi": "paani",      "category": "liquid",    "variants": ["paani", "pani", "water"]},
-    "wheat flour":   {"hindi": "atta",       "category": "grain",     "variants": ["atta", "aata", "aataa", "gehun ka atta", "wheat flour"]},
-    "gram flour":    {"hindi": "besan",      "category": "grain",     "variants": ["besan", "besun", "gram flour"]},
-    "semolina":      {"hindi": "suji",       "category": "grain",     "variants": ["suji", "sooji", "rava", "rawa", "semolina"]},
-    "rice":          {"hindi": "chawal",     "category": "grain",     "variants": ["chawal", "chaaval", "chaawal", "rice"]},
-    "bay leaf":      {"hindi": "tej patta",  "category": "spice",     "variants": ["tej patta", "tej pattaa", "bay leaf"]},
-    "cinnamon":      {"hindi": "dalchini",   "category": "spice",     "variants": ["dalchini", "daalcheeni", "dalcheeni", "cinnamon"]},
-    "clove":         {"hindi": "laung",      "category": "spice",     "variants": ["laung", "lavang", "clove", "cloves"]},
-    "lemon":         {"hindi": "nimbu",      "category": "fruit",     "variants": ["nimbu", "neembu", "nimboo", "lemon"]}
+    "carrot": {
+      "hindi": "gajar",
+      "category": "vegetable",
+      "variants": [
+        "gajar",
+        "gaajar",
+        "gajjar",
+        "gajar ka",
+        "carrot",
+        "carrots"
+      ]
+    },
+    "ghee": {
+      "hindi": "ghee",
+      "category": "fat",
+      "variants": [
+        "ghee",
+        "ghi",
+        "gee",
+        "desi ghee",
+        "desi gee",
+        "ghiu"
+      ]
+    },
+    "oil": {
+      "hindi": "tel",
+      "category": "fat",
+      "variants": [
+        "tel",
+        "tael",
+        "oil",
+        "refined"
+      ]
+    },
+    "butter": {
+      "hindi": "makkhan",
+      "category": "fat",
+      "variants": [
+        "makkhan",
+        "makhan",
+        "butter"
+      ]
+    },
+    "milk": {
+      "hindi": "doodh",
+      "category": "dairy",
+      "variants": [
+        "doodh",
+        "dudh",
+        "dood",
+        "milk"
+      ]
+    },
+    "khoya": {
+      "hindi": "khoya",
+      "category": "dairy",
+      "variants": [
+        "khoya",
+        "khova",
+        "mawa",
+        "maava",
+        "mava",
+        "maav",
+        "khoa"
+      ]
+    },
+    "cream": {
+      "hindi": "malai",
+      "category": "dairy",
+      "variants": [
+        "malai",
+        "malaai",
+        "cream"
+      ]
+    },
+    "curd": {
+      "hindi": "dahi",
+      "category": "dairy",
+      "variants": [
+        "dahi",
+        "dahee",
+        "curd",
+        "yogurt"
+      ]
+    },
+    "paneer": {
+      "hindi": "paneer",
+      "category": "dairy",
+      "variants": [
+        "paneer",
+        "panir",
+        "panner"
+      ]
+    },
+    "condensed milk": {
+      "hindi": "milkmaid",
+      "category": "dairy",
+      "variants": [
+        "condensed milk",
+        "milkmaid",
+        "milk maid"
+      ]
+    },
+    "sugar": {
+      "hindi": "cheeni",
+      "category": "sweetener",
+      "variants": [
+        "cheeni",
+        "chini",
+        "shakkar",
+        "sugar"
+      ]
+    },
+    "jaggery": {
+      "hindi": "gud",
+      "category": "sweetener",
+      "variants": [
+        "gud",
+        "gur",
+        "goor",
+        "jaggery"
+      ]
+    },
+    "cardamom": {
+      "hindi": "elaichi",
+      "category": "spice",
+      "variants": [
+        "elaichi",
+        "ilaichi",
+        "ilaaychi",
+        "elaychi",
+        "ilayachi",
+        "alaichi",
+        "alaaechi",
+        "alaechi",
+        "elaaichi",
+        "hari elaichi",
+        "hari ilaichi",
+        "hari alaichi",
+        "hari alaaechi",
+        "chhoti elaichi",
+        "cardamom",
+        "green cardamom"
+      ]
+    },
+    "cashew": {
+      "hindi": "kaju",
+      "category": "nut",
+      "variants": [
+        "kaju",
+        "kaajoo",
+        "kaaju",
+        "cashew",
+        "cashews"
+      ]
+    },
+    "almond": {
+      "hindi": "badam",
+      "category": "nut",
+      "variants": [
+        "badam",
+        "baadaam",
+        "baadam",
+        "almond",
+        "almonds"
+      ]
+    },
+    "raisin": {
+      "hindi": "kishmish",
+      "category": "dry fruit",
+      "variants": [
+        "kishmish",
+        "kismis",
+        "kishmis",
+        "munakka",
+        "raisin",
+        "raisins"
+      ]
+    },
+    "dry fruits": {
+      "hindi": "dry fruits",
+      "category": "dry fruit",
+      "variants": [
+        "dry fruits",
+        "dry fruit",
+        "dryfruits",
+        "drai fruits",
+        "draai fruits",
+        "draay fruits",
+        "draayphroots"
+      ],
+      "uncertain_variants": [
+        "draapshuts",
+        "draaphruts",
+        "draipshuts"
+      ]
+    },
+    "pistachio": {
+      "hindi": "pista",
+      "category": "nut",
+      "variants": [
+        "pista",
+        "pistaa",
+        "pistachio"
+      ]
+    },
+    "coconut": {
+      "hindi": "nariyal",
+      "category": "dry fruit",
+      "variants": [
+        "nariyal",
+        "naariyal",
+        "coconut",
+        "khopra"
+      ]
+    },
+    "saffron": {
+      "hindi": "kesar",
+      "category": "spice",
+      "variants": [
+        "kesar",
+        "kesari",
+        "saffron",
+        "zafran"
+      ]
+    },
+    "salt": {
+      "hindi": "namak",
+      "category": "spice",
+      "variants": [
+        "namak",
+        "nimak",
+        "salt"
+      ]
+    },
+    "turmeric": {
+      "hindi": "haldi",
+      "category": "spice",
+      "variants": [
+        "haldi",
+        "haldee",
+        "turmeric"
+      ]
+    },
+    "red chilli powder": {
+      "hindi": "laal mirch",
+      "category": "spice",
+      "variants": [
+        "laal mirch",
+        "lal mirch",
+        "mirchi powder",
+        "red chilli",
+        "chilli powder"
+      ]
+    },
+    "green chilli": {
+      "hindi": "hari mirch",
+      "category": "vegetable",
+      "variants": [
+        "hari mirch",
+        "haree mirch",
+        "green chilli",
+        "mirchi"
+      ]
+    },
+    "cumin": {
+      "hindi": "jeera",
+      "category": "spice",
+      "variants": [
+        "jeera",
+        "jira",
+        "zeera",
+        "jeeraa",
+        "cumin"
+      ]
+    },
+    "mustard seeds": {
+      "hindi": "rai",
+      "category": "spice",
+      "variants": [
+        "rai",
+        "raai",
+        "sarson",
+        "mustard"
+      ]
+    },
+    "asafoetida": {
+      "hindi": "hing",
+      "category": "spice",
+      "variants": [
+        "hing",
+        "heeng",
+        "hingu",
+        "asafoetida"
+      ]
+    },
+    "coriander powder": {
+      "hindi": "dhania powder",
+      "category": "spice",
+      "variants": [
+        "dhania powder",
+        "dhaniya powder",
+        "pisa dhaniya",
+        "coriander powder"
+      ]
+    },
+    "coriander leaves": {
+      "hindi": "hara dhania",
+      "category": "herb",
+      "variants": [
+        "hara dhania",
+        "hara dhaniya",
+        "dhaniya patti",
+        "dhania",
+        "dhaniya",
+        "coriander"
+      ]
+    },
+    "garam masala": {
+      "hindi": "garam masala",
+      "category": "spice",
+      "variants": [
+        "garam masala",
+        "garam masaala"
+      ]
+    },
+    "ginger": {
+      "hindi": "adrak",
+      "category": "vegetable",
+      "variants": [
+        "adrak",
+        "adrakh",
+        "ginger"
+      ]
+    },
+    "garlic": {
+      "hindi": "lehsun",
+      "category": "vegetable",
+      "variants": [
+        "lehsun",
+        "lahsun",
+        "lasun",
+        "garlic"
+      ]
+    },
+    "onion": {
+      "hindi": "pyaaz",
+      "category": "vegetable",
+      "variants": [
+        "pyaaz",
+        "pyaz",
+        "pyaj",
+        "kanda",
+        "onion",
+        "onions"
+      ]
+    },
+    "tomato": {
+      "hindi": "tamatar",
+      "category": "vegetable",
+      "variants": [
+        "tamatar",
+        "tamaatar",
+        "tomato",
+        "tomatoes"
+      ]
+    },
+    "potato": {
+      "hindi": "aloo",
+      "category": "vegetable",
+      "variants": [
+        "aloo",
+        "aaloo",
+        "alu",
+        "potato",
+        "potatoes"
+      ]
+    },
+    "water": {
+      "hindi": "paani",
+      "category": "liquid",
+      "variants": [
+        "paani",
+        "pani",
+        "water"
+      ]
+    },
+    "wheat flour": {
+      "hindi": "atta",
+      "category": "grain",
+      "variants": [
+        "atta",
+        "aata",
+        "aataa",
+        "gehun ka atta",
+        "wheat flour"
+      ]
+    },
+    "gram flour": {
+      "hindi": "besan",
+      "category": "grain",
+      "variants": [
+        "besan",
+        "besun",
+        "gram flour"
+      ]
+    },
+    "semolina": {
+      "hindi": "suji",
+      "category": "grain",
+      "variants": [
+        "suji",
+        "sooji",
+        "rava",
+        "rawa",
+        "semolina"
+      ]
+    },
+    "rice": {
+      "hindi": "chawal",
+      "category": "grain",
+      "variants": [
+        "chawal",
+        "chaaval",
+        "chaawal",
+        "rice"
+      ]
+    },
+    "bay leaf": {
+      "hindi": "tej patta",
+      "category": "spice",
+      "variants": [
+        "tej patta",
+        "tej pattaa",
+        "bay leaf"
+      ]
+    },
+    "cinnamon": {
+      "hindi": "dalchini",
+      "category": "spice",
+      "variants": [
+        "dalchini",
+        "daalcheeni",
+        "dalcheeni",
+        "cinnamon"
+      ]
+    },
+    "clove": {
+      "hindi": "laung",
+      "category": "spice",
+      "variants": [
+        "laung",
+        "lavang",
+        "clove",
+        "cloves"
+      ]
+    },
+    "lemon": {
+      "hindi": "nimbu",
+      "category": "fruit",
+      "variants": [
+        "nimbu",
+        "neembu",
+        "nimboo",
+        "lemon"
+      ]
+    }
   },
   "actions": {
-    "mix":       {"variants": ["milaao", "milao", "mix", "mila lo", "mila do", "mila denge", "milaadenge", "milaenge", "milaayenge"]},
-    "add":       {"variants": ["daalo", "dalo", "daal do", "daalna", "daalenge", "daal den", "daalkar", "daal kar", "daalke", "daal ke", "add"]},
-   
-    "roast":     {"variants": ["bhuno", "bhunao", "bhoonna", "bhunna", "bhoon lo", "roast", "saute","ros"]},
-    "fry":       {"variants": ["tal lo", "talna", "fry", "fry karo"]},
-    "boil":      {"variants": ["ubaalo", "ubalo", "ubaal", "ubaal aane do", "ubal aane do", "boil"]},
-    "cook":      {"variants": ["pakaao", "pakao", "pakaana", "pakne do", "cook"]},
-    "simmer":    {"variants": ["dheemi aanch", "dheemi aanch par", "dhimi aanch", "slow flame", "low flame"]},
-    "high heat": {"variants": ["tez aanch", "tej aanch", "high flame", "full flame"]},
-    "grate":     {"variants": ["kaddookas", "kaddukas", "kaddu kas", "kas lo", "grate", "grated"]},
-        "chop":      {"variants": ["kaato", "kaat lo", "kaatna", "kaat lenge", "kaatkar", "kaat kar", "baareek kaato", "chop", "cut"]},
-    "wash":      {"variants": ["dho lo", "dhokar", "dho kar", "dho lenge", "dhona", "dho ke", "wash"]},
-    "peel":      {"variants": ["chheel lo", "cheel lo", "chheel lenge", "cheel lenge", "chheelkar", "cheelkar", "chhilka utaar", "peel"]},
-    "cover":     {"variants": ["dhak do", "dhakkan", "dhak kar", "dhakkar", "cover", "lid"]},
-    "garnish":   {"variants": ["sajaao", "sajao", "garnish", "upar se daalo"]},
-    "cool":      {"variants": ["thanda karo", "thanda hone do", "cool"]},
-    "soak":      {"variants": ["bhigo do", "bhigona", "bhigo kar", "soak"]},
-    "heat":      {"variants": ["garam karo", "garam hone do", "garam kar lo", "heat"]}
+    "mix": {
+      "variants": [
+        "milaao",
+        "milao",
+        "mix",
+        "mila lo",
+        "mila do",
+        "mila denge",
+        "milaadenge",
+        "milaenge",
+        "milaayenge"
+      ]
+    },
+    "add": {
+      "variants": [
+        "daalo",
+        "dalo",
+        "daal do",
+        "daalna",
+        "daalenge",
+        "daal den",
+        "daalkar",
+        "daal kar",
+        "daalke",
+        "daal ke",
+        "add"
+      ]
+    },
+    "roast": {
+      "variants": [
+        "bhuno",
+        "bhunao",
+        "bhoonna",
+        "bhunna",
+        "bhoon lo",
+        "roast",
+        "saute",
+        "ros",
+        "bhun lena",
+        "bhun lo",
+        "bhun le",
+        "bhun do",
+        "bhun"
+      ]
+    },
+    "fry": {
+      "variants": [
+        "tal lo",
+        "talna",
+        "fry",
+        "fry karo"
+      ]
+    },
+    "boil": {
+      "variants": [
+        "ubaalo",
+        "ubalo",
+        "ubaal",
+        "ubaal aane do",
+        "ubal aane do",
+        "boil"
+      ]
+    },
+    "cook": {
+      "variants": [
+        "pakaao",
+        "pakao",
+        "pakaana",
+        "pakne do",
+        "cook"
+      ]
+    },
+    "simmer": {
+      "variants": [
+        "dheemi aanch",
+        "dheemi aanch par",
+        "dhimi aanch",
+        "slow flame",
+        "low flame"
+      ]
+    },
+    "medium heat": {
+      "variants": [
+        "madhyam aanch",
+        "madhyam aanch par",
+        "medium flame",
+        "medium heat",
+        "medium aanch"
+      ]
+    },
+    "high heat": {
+      "variants": [
+        "tez aanch",
+        "tej aanch",
+        "high flame",
+        "full flame"
+      ]
+    },
+    "grate": {
+      "variants": [
+        "kaddookas",
+        "kaddukas",
+        "kaddu kas",
+        "kas lo",
+        "grate",
+        "grated"
+      ]
+    },
+    "chop": {
+      "variants": [
+        "kaato",
+        "kaat lo",
+        "kaatna",
+        "kaat lenge",
+        "kaatkar",
+        "kaat kar",
+        "baareek kaato",
+        "chop",
+        "cut"
+      ]
+    },
+    "wash": {
+      "variants": [
+        "dho lo",
+        "dhokar",
+        "dho kar",
+        "dho lenge",
+        "dhona",
+        "dho ke",
+        "wash"
+      ]
+    },
+    "peel": {
+      "variants": [
+        "chheel lo",
+        "cheel lo",
+        "chheel lenge",
+        "cheel lenge",
+        "chheelkar",
+        "cheelkar",
+        "chhilka utaar",
+        "peel"
+      ]
+    },
+    "cover": {
+      "variants": [
+        "dhak do",
+        "dhakkan",
+        "dhak kar",
+        "dhakkar",
+        "cover",
+        "lid"
+      ]
+    },
+    "garnish": {
+      "variants": [
+        "sajaao",
+        "sajao",
+        "garnish",
+        "upar se daalo"
+      ]
+    },
+    "cool": {
+      "variants": [
+        "thanda karo",
+        "thanda hone do",
+        "cool"
+      ]
+    },
+    "soak": {
+      "variants": [
+        "bhigo do",
+        "bhigona",
+        "bhigo kar",
+        "soak"
+      ]
+    },
+    "heat": {
+      "variants": [
+        "garam karo",
+        "garam hone do",
+        "garam kar lo",
+        "heat"
+      ]
+    }
   },
   "doneness_cues": {
-    "ghee separates":    {"english": "until the ghee/oil separates at the sides", "variants": ["ghee chhod de", "ghee chhodne lage", "tel chhod de", "tel chhodne lage", "ghee alag ho jaaye"]},
-    "milk absorbed":     {"english": "until the milk is fully absorbed / dries up", "variants": ["doodh sookh jaaye", "doodh sukh jaye", "sookh jaaye", "doodh khatam ho jaaye", "absorb"]},
-    "thickens":          {"english": "until it becomes thick", "variants": ["gaadha ho jaaye", "gadha ho jaye", "gaadha", "thick"]},
-    "golden brown":      {"english": "until golden brown", "variants": ["sunehra", "sunahra", "golden", "brown ho jaaye", "laal ho jaaye"]},
-    "aroma":             {"english": "until it smells fragrant", "variants": ["khushboo aane lage", "khushbu aaye", "mehak aane lage", "smell"]},
-    "soft":              {"english": "until soft / cooked through", "variants": ["gal jaaye", "gal jaye", "naram ho jaaye", "soft"]},
-    "boil comes":        {"english": "until it comes to a boil", "variants": ["ubaal aa jaaye", "ubal aa jaye", "ubaal aane tak"]},
-    "colour changes":    {"english": "until the colour changes", "variants": ["rang badal jaaye", "rang badal jaye", "colour change"]},
-    "pulls from sides":  {"english": "until it leaves the sides of the pan", "variants": ["kinaare chhodne lage", "kadhai chhod de", "side chhod de"]}
+    "ghee separates": {
+      "english": "until the ghee/oil separates at the sides",
+      "variants": [
+        "ghee chhod de",
+        "ghee chhodne lage",
+        "tel chhod de",
+        "tel chhodne lage",
+        "ghee alag ho jaaye"
+      ]
+    },
+    "milk absorbed": {
+      "english": "until the milk is fully absorbed / dries up",
+      "variants": [
+        "doodh sookh jaaye",
+        "doodh sukh jaye",
+        "sookh jaaye",
+        "doodh khatam ho jaaye",
+        "absorb"
+      ]
+    },
+    "thickens": {
+      "english": "until it becomes thick",
+      "variants": [
+        "gaadha ho jaaye",
+        "gadha ho jaye",
+        "gaadha",
+        "thick"
+      ]
+    },
+    "golden brown": {
+      "english": "until golden brown",
+      "variants": [
+        "sunehra",
+        "sunahra",
+        "golden",
+        "brown ho jaaye",
+        "laal ho jaaye"
+      ]
+    },
+    "aroma": {
+      "english": "until it smells fragrant",
+      "variants": [
+        "khushboo aane lage",
+        "khushbu aaye",
+        "mehak aane lage",
+        "smell"
+      ]
+    },
+    "soft": {
+      "english": "until soft / cooked through",
+      "variants": [
+        "gal jaaye",
+        "gal jaye",
+        "naram ho jaaye",
+        "soft"
+      ]
+    },
+    "boil comes": {
+      "english": "until it comes to a boil",
+      "variants": [
+        "ubaal aa jaaye",
+        "ubal aa jaye",
+        "ubaal aane tak"
+      ]
+    },
+    "colour changes": {
+      "english": "until the colour changes",
+      "variants": [
+        "rang badal jaaye",
+        "rang badal jaye",
+        "colour change"
+      ]
+    },
+    "pulls from sides": {
+      "english": "until it leaves the sides of the pan",
+      "variants": [
+        "kinaare chhodne lage",
+        "kadhai chhod de",
+        "side chhod de"
+      ]
+    },
+    "light golden": {
+      "english": "until light golden (just starting to colour, not dark brown)",
+      "variants": [
+        "halka golden",
+        "halki golden",
+        "halka sunehra",
+        "halka sunahra",
+        "halka brown"
+      ]
+    }
   }
 }
